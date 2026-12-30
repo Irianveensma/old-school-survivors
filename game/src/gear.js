@@ -59,7 +59,7 @@ S("Torva",3,[26382,26384,26386],["Torva full helm","Torva platebody","Torva plat
 S("Justiciar",3,[22326,22327,22328],["Justiciar faceguard","Justiciar chestguard","Justiciar legguards"],{dm:.15,dr:.14,dg:.04,speed:-.025,hp:12});
 S("Masori",3,[27226,27229,27232],["Masori mask","Masori body","Masori chaps"],{dm:.06,dr:.1,dg:.1,ran:.14,mel:-.08});
 S("Ancestral",3,[21018,21021,21024],["Ancestral hat","Ancestral robe top","Ancestral robe bottom"],{dm:-.03,dg:.13,mag:.17});
-I(1038,"head","Red partyhat",4,{},{note:"Does nothing. Priceless."});
+I(1038,"head","Red partyhat",4,{},{note:"Does nothing. Priceless."});I(1042,"head","Blue partyhat",4,{},{note:"Does nothing. Taken from the Wise Old Man.",look:{p:1038,r:"any",c:[.13,.38,1.08]}});
 I(6570,"cape","Fire cape",2,{mel:.12,dm:.04});I(21295,"cape","Infernal cape",3,{mel:.24,dg:-.04});I(22109,"cape","Ava's assembler",2,{ran:.2,pierce:1,mel:-.05});
 I(6585,"neck","Amulet of fury",1,{mel:.06,ran:.06,mag:.06,crit:.06,hp:8,pray:4});I(19553,"neck","Amulet of torture",3,{mel:.1,crit:.12,critx:.2});I(19547,"neck","Necklace of anguish",3,{ran:.1,crit:.12,critx:.2});I(12002,"neck","Occult necklace",3,{mag:.2,crit:.06,spell:.2});I("tooth","neck","Berserker necklace",1,{mel:.12,dm:-.03});I("glory","neck","Amulet of glory",1,{mel:.05,ran:.05,mag:.05,pray:4});
 I("whet","ammo","War blessing",2,{mel:.1,pray:14});I("barbs","ammo","Rune arrows",1,{ran:.12});I("split","ammo","Diamond bolts (e)",2,{pierce:2,ran:.08});I("dragon_arrows","ammo","Dragon arrows",2,{ran:.2},{look:{p:"barbs",r:"metal",c:[.66,.10,.08]}});I("dust","ammo","Ancient blessing",2,{mag:.1,pray:14});I("lead","ammo","Rada's blessing 4",1,{pray:14,gold:.15});

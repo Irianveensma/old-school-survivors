@@ -74,3 +74,11 @@ Random event lines are recordings: change a line in game.js or data.js, then als
 
 ## Moving a save
 `transfer.js`: Settings > Save. The code is `OSS1.<checksum>.<base64 of all osrs-game-* keys>`. Loading only works from the menu, checks the code, asks first and then reloads the page.
+
+## Final boss
+- The Wise Old Man: `final.js` (phases `PH`, damage per mistake `COST`, patterns `PAT`, scenes), `arena.js` (the vault and all warnings on its floor), `Figure` in `player.js` (his looks).
+- Opens in Harrowford once every portal and every island is done. No healing, no checkpoints. Flow: phase 1, phase 2, fake win screen, secret phase, fake credits, party hat scene (cannot be skipped), last phase.
+- Nothing in there is saved except a real win: `finalWon()` in `roam.js` gives the blue partyhat (item 1042).
+- His health drops no faster than each phase's `min` seconds allow. Prayer attacks are at least 3 seconds apart.
+- To try it: "Test the final boss" in the menu, or a phase of choice and "Can't die" under Settings, Admin.
+- Voices: `python3 scripts/voices.py wom` redoes only his lines.

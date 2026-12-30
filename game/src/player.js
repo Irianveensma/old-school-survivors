@@ -1,4 +1,4 @@
-import {T,U,gltf,rawMeta,set,clamp,lerp,angd} from "./core.js";import {ITEMS} from "./gear.js";import {HAIR,SKIN,OWN,shape,tinted,hairShape,beardShape} from "./look.js";import {PIECE,cut,dyed} from "./tiers.js";
+import {T,U,gltf,rawMeta,set,clamp,lerp,angd} from "./core.js";import {ITEMS} from "./gear.js";import {HAIR,SKIN,OWN,Sh,shape,tinted,hairShape,beardShape} from "./look.js";import {PIECE,cut,dyed} from "./tiers.js";
 const made=new Map(),whole={},LK=id=>{const l=ITEMS[id]?.look;return l&&(PIECE[l.p]||rawMeta()["g"+l.p])?l:null;};// recoloured models, made once
 const model=id=>{let m=made.get(id);if(m)return m;const l=LK(id),src=typeof l.p==="string"&&PIECE[l.p]?cut(whole[PIECE[l.p][0]].scene,l.p):(()=>{const o=[];parts["g"+l.p].scene.traverse(q=>{if(q.isSkinnedMesh)o.push({g:q.geometry,o:q});});return o;})();// every outfit was stored with its own hinge points; the player's skeleton has others, so the parts take those
  const ref={};parts.body_torso.scene.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.bones.forEach((b,i)=>{ref[b.name]??=o.skeleton.boneInverses[i];});});
@@ -43,3 +43,38 @@ export class Player{
  die(){this.dead=true;this.A.play("human_death",{loop:false,fade:.1,restart:true});}
  flash(r,g,b,a){PF.value.set(r,g,b,a);}
  dispose(){for(const m of this.meshes)if(m.mine)m.geometry.dispose();this.g.removeFromParent();}}
+// ---------- the Wise Old Man: the hooded old man the game already has, in other colours, on the player's skeleton so that he can use every move.
+// He behaves like one of the baked models (clips, dur, draw, flush), so the rest of the game can treat him as one.
+const RGB=h=>[h>>16&255,h>>8&255,h&255].map(v=>v/255);
+// colours per look: robe, cape and hood, trim; without a hood you see his head
+const WLOOK={old:{robe:RGB(0x8a6f4c),cape:RGB(0x2b4f9c),trim:RGB(0xc9a94a),hood:1,eye:0},zam:{robe:RGB(0x5a1410),cape:RGB(0x1c1416),trim:RGB(0xe04018),hood:1,eye:1},party:{robe:RGB(0x9a7c54),cape:RGB(0x2450c8),trim:RGB(0xffd23a),hood:0,eye:0}};
+const BLUE=(r,g,b)=>{const q=Math.max(r,g,b);return[q*.13,q*.38,Math.min(1,q*1.08)];};
+export class Figure{
+ static async make(){const f=new Figure(),old=await gltf("oldman");f.build(old);return f;}
+ constructor(){this.g=new T.Group();this.meta={n:"The Wise Old Man"};this.top=1.62;this.rad=.4;this.clips={};this.want=null;this.look="";this.sets={};this.fl={value:new T.Vector4()};this.blend=0;}
+ build(old){const sc=base.scene.clone(true);let root=null;sc.traverse(o=>{if(o.name==="root"&&!root)root=o;});root.removeFromParent();this.g.add(root);this.root=root;this.bones={};root.traverse(o=>{if(o!==root)this.bones[o.name]=o;});this.R=new Rig(root,base.animations,{});for(const c of base.animations)this.clips[c.name]={d:c.duration};
+  const ref={};let rs=null;parts.body_torso.scene.traverse(o=>{if(o.isSkinnedMesh){rs??=o.skeleton;o.skeleton.bones.forEach((b,i)=>{ref[b.name]??=o.skeleton.boneInverses[i];});}});
+  const add=(geo,bones,inv,group)=>{const m=mat(false);m.uniforms.fl=this.fl;const q=new T.SkinnedMesh(geo,m);q.frustumCulled=false;q.renderOrder=1;q.bind(new T.Skeleton(bones.map(b=>this.bones[b.name]??root),inv),new T.Matrix4());group.add(q);return q;};
+  let om=null;old.scene.traverse(o=>{if(o.isSkinnedMesh)om=o;});const src=om.geometry.index?om.geometry.toNonIndexed():om.geometry,inv=om.skeleton.bones.map((b,i)=>ref[b.name]??om.skeleton.boneInverses[i]);
+  const own=(sh,bone,g)=>{const i=rs.bones.findIndex(b=>b.name===bone);add(sh.geo(i),rs.bones,rs.boneInverses,g);};
+  for(const k in WLOOK){const L=WLOOK[k],G=this.sets[k]=new T.Group();this.g.add(G);
+   // triangles 0 to 78 and 113 to 119 are the hood, 79 to 147 face and beard, 220 to 381 the cape, the rest robe, hands and belt
+   const keep=[];for(let t=0;t<src.attributes.position.count/3;t++){const hood=t<79||(t>112&&t<120);if(!L.hood&&hood)continue;keep.push(t);}
+   const geo=new T.BufferGeometry();for(const n in src.attributes){const a=src.attributes[n],s=a.itemSize,o=n==="color"?new Float32Array(keep.length*12):new a.array.constructor(keep.length*3*s);keep.forEach((t,j)=>{for(let v=0;v<3;v++){if(n==="color"){const c=[a.getX(t*3+v),a.getY(t*3+v),a.getZ(t*3+v)].map(x=>x**(1/2.2)),hood=t<79||(t>112&&t<120),cape=t>=220&&t<382,teal=c[2]>c[0]*1.3&&c[2]>.05;let q=c;if(teal){const k_=Math.max(c[1],c[2]),w=k_/(cape?.11:.15);q=(cape||hood?L.cape:L.robe).map(x=>Math.min(1,x*(.72+.28*Math.min(1.6,w))));}else if(c[0]>c[1]*3&&c[0]<.4)q=L.trim;else if(L.eye&&t>78&&t<105&&Math.max(...c)<.08)q=[1,.25,.05];o.set([...q.map(x=>x**2.2),1],(j*3+v)*4);}else for(let i=0;i<s;i++)o[(j*3+v)*s+i]=a.array[(t*3+v)*s+i];}});geo.setAttribute(n,new T.BufferAttribute(o,n==="color"?4:s,n!=="color"&&a.normalized));}
+   add(geo,om.skeleton.bones,inv,G);
+   // the staff he leans on, in his right hand
+   const s=new Sh(),X=-.235,Y=.755,W=[.36,.25,.15],E=k==="zam"?[1,.2,.08]:k==="party"?[.35,.75,1]:[.55,.8,.95];s.box(X,Y,.06,.032,.032,1.25,W).box(X,Y,.2,.042,.042,.1,[.8,.62,.2]).box(X,Y,.68,.05,.05,.08,[.8,.62,.2]);for(const e of [-1,1])s.box(X,Y+e*.055,.76,.026,.026,.16,W,e*.25);s.ball(X,Y,.8,.05,.05,.055,E);own(s,"bone_50",G);
+   if(!L.hood){// bald head with a fringe of white hair, and the spectacles
+    const h=new Sh(),skin=RGB(0xc99669),wh=[.86,.86,.84],d=[.7,.7,.7];h.ball(0,1.44,.045,.086,.1,.1,skin,0,1.75);h.box(0,1.41,.0,.13,.12,.08,skin);for(const e of [-1,1])h.box(e*.082,1.42,.025,.028,.085,.1,e>0?wh:d);h.box(0,1.41,-.058,.15,.1,.035,wh);h.box(0,1.365,-.05,.12,.05,.03,d);
+    for(const e of [-1,1]){h.box(e*.036,1.432,.166,.05,.036,.008,[.12,.1,.08]).box(e*.036,1.432,.171,.036,.024,.008,[.75,.92,1]).box(e*.066,1.436,.11,.006,.01,.11,[.12,.1,.08]);}h.box(0,1.436,.168,.022,.008,.008,[.12,.1,.08]);own(h,"bone_1",G);}}
+  // his party hat: worn, and the same one loose for the scene where it comes down
+  let hm=null;parts.g1038.scene.traverse(o=>{if(o.isSkinnedMesh)hm??=o;});const hg=(hm.geometry.index?hm.geometry.toNonIndexed():hm.geometry.clone()),A=hg.attributes.color,c=new Float32Array(A.count*4);for(let i=0;i<A.count;i++)c.set([...BLUE(...[A.getX(i),A.getY(i),A.getZ(i)].map(x=>x**(1/2.2))).map(x=>x**2.2),1],i*4);hg.setAttribute("color",new T.BufferAttribute(c,4));
+  const H=new T.Group();this.g.add(H);this.hat=H;add(hg,hm.skeleton.bones,hm.skeleton.boneInverses,H);const lg=hg.clone().translate(0,-1.461,-.05);this.loose=new T.Mesh(lg,still());this.loose.visible=false;this.loose.frustumCulled=false;this.set("old");}
+ set(k){this.look=k;for(const q in this.sets)this.sets[q].visible=q===k;this.hat.visible=k==="party";}
+ dur(n){return this.clips[n]?.d??1;}
+ frame(){return[0,0,0];}
+ draw(o){this.want=o;}
+ // take the pose of a clip at a time; a change of clip is smoothed over a few frames
+ flush(sc){const o=this.want;this.want=null;if(this.loose.parent!==sc)sc.add(this.loose);if(!o){if(this.g.parent===sc)this.g.visible=false;return;}if(this.g.parent!==sc)sc.add(this.g);this.g.visible=true;const R=this.R,c=this.clips[o.clip]?o.clip:"human_staffready";if(R.name!==c){this.blend=1;this.old={};for(const n in this.bones){const b=this.bones[n];this.old[n]=[b.position.clone(),b.quaternion.clone()];}R.mx.stopAllAction();const a=R.mx.clipAction(base.animations.find(q=>q.name===c));a.reset();a.setLoop(T.LoopOnce);a.clampWhenFinished=true;a.play();R.act=a;R.name=c;}
+  const d=this.dur(c);R.act.time=o.loop?((o.t%d)+d)%d:clamp(o.t,0,d-1e-3);R.act.paused=false;R.mx.update(0);for(const n in this.bones){const a=R.b[n],b=this.bones[n];b.position.copy(a.position);b.quaternion.copy(a.quaternion);b.scale.copy(a.scale);}if(this.blend>0&&this.old){this.blend=Math.max(0,this.blend-.14);const k=this.blend;for(const n in this.bones){const b=this.bones[n],q=this.old[n];b.position.lerp(q[0],k);b.quaternion.slerp(q[1],k);}}
+  this.g.position.set(o.x,o.y,o.z);this.g.rotation.y=o.yaw||0;this.g.scale.setScalar(o.scale??1);const f=o.fl;this.fl.value.set(...(f??[0,0,0,0]));}}

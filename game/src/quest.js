@@ -95,6 +95,8 @@ export function quests(A){// A: what game.js lends out
   // title and rows for the corner of the screen
   rows(){const q=live();if(!q)return null;return{n:q.n,s:q.st==="offer"?`Talk to the ${Z.who}`:q.st==="back"?`Go back to the ${Z.who}`:q.st==="done"?"Complete":"",L:q.st==="go"?q.parts.map(p=>[p.n,p.got,p.kill?`${p.num} of ${p.need}`:p.stay?"To do":"Missing",p.kill||p.stay?"Done":"Found"]):[]};},
   dots(){const q=live();return!q||q.st==="done"?[]:q.st==="go"?q.parts.filter(p=>!p.got&&!p.kill):[q];},
+  // how far the quest giver stands: the closest thing gets the key
+  gap(){const G=g(),q=live();return O.near()?Math.hypot(q.x-G.x,q.z-G.z):1e9;},
   near(){const G=g(),q=live();return !!q&&q.st!=="done"&&Math.hypot(q.x-G.x,q.z-G.z)<2.8;},
   talk(){const G=g(),q=live();sfx("click",.8);
    if(q.st==="offer")A.ask(q.n,Z.ask,[[Z.yes,"compass"],[Z.no,"run"]],i=>{if(i)return;q.st="go";q.t=0;keep();jingle([[523,.12],[659,.12],[784,.22]],.12);A.hint("compass",q.n,"Follow the blue arrow. Any order is fine.");});

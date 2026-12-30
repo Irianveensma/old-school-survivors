@@ -2,7 +2,9 @@
 import {set,save} from "./core.js";import LINES from "./voices.json";
 const TRACKS={village:["music/village-1.mp3","music/village-2.mp3"],drive:["music/drive-1.mp3","music/drive-2.mp3"],kiln:["music/kiln-1.mp3"],boss:["music/boss-1.mp3"],final:["music/final-1.mp3"]};
 // a boss with a song of its own: its key in BOSS, then a name from TRACKS
-export const BOSS_SONG={};
+export const BOSS_SONG={wiseman:"final"};
+// start a track from the top
+export const again=k=>{if(el[k])try{el[k].currentTime=0;}catch{}};
 const FADE=2.2,LINGER=5;// seconds to fade, and seconds in a new place before the mood changes
 const at={village:Math.random()*2|0,drive:Math.random()*2|0,kiln:0,boss:0,final:0},el={};let now=null,want=null,wt=0,woke=false,duck=1;
 function audio(k){if(el[k])return el[k];const a=el[k]=new Audio();a.preload="auto";a.lvl=0;a.src=TRACKS[k][at[k]];a.addEventListener("ended",()=>{a.lvl=TRACKS[k].length>1?a.lvl:1;at[k]=(at[k]+1)%TRACKS[k].length;a.src=TRACKS[k][at[k]];if(now===k&&on())go(a);});a.addEventListener("error",()=>{a.bad=(a.bad??0)+1;if(a.bad<4)setTimeout(()=>a.load(),8000);});return a;}
@@ -11,9 +13,9 @@ const on=()=>woke&&!document.hidden&&!set.mute&&set.music>0&&set.vol>0,go=a=>{if
 for(const t of ["pointerdown","keydown"])addEventListener(t,()=>{woke=true;},true);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){for(const k in el)el[k].pause();hush();}});
 export function toggleSound(){set.mute=!set.mute;save();return !set.mute;}
-export function music(dt,mood,quiet,linger=LINGER){if(mood!==want){want=mood;wt=0;}wt+=dt;if(now===null||(now!==want&&wt>linger))now=want;duck+=((talking()?.35:quiet?.45:1)-duck)*Math.min(1,dt*4);
+export function music(dt,mood,quiet,linger=LINGER){if(mood===null){want=now=null;}else{if(mood!==want){want=mood;wt=0;}wt+=dt;if(now===null||(now!==want&&wt>linger))now=want;}duck+=((talking()?.35:quiet?.45:1)-duck)*Math.min(1,dt*4);
  if(!on()){for(const k in el)if(!el[k].paused)el[k].pause();return;}
- audio(now);for(const k in el){const a=el[k],t=k===now?1:0;a.lvl=t>a.lvl?Math.min(1,a.lvl+dt/FADE):Math.max(0,a.lvl-dt/FADE);a.volume=Math.min(1,a.lvl*a.lvl*duck*set.music/100*set.vol/100);if(t&&a.paused&&!a.ended)go(a);else if(!t&&a.lvl===0&&!a.paused)a.pause();}}
+ if(now)audio(now);for(const k in el){const a=el[k],t=k===now?1:0;a.lvl=t>a.lvl?Math.min(1,a.lvl+dt/FADE):Math.max(0,a.lvl-dt/FADE);a.volume=Math.min(1,a.lvl*a.lvl*duck*set.music/100*set.vol/100);if(t&&a.paused&&!a.ended)go(a);else if(!t&&a.lvl===0&&!a.paused)a.pause();}}
 // ---------- spoken lines: voices/<who>_<line>.mp3, made by scripts/voices.py. A line without a recording stays silent.
 const HAS=new Set(LINES),clips={};let cur=null;
 const key=(who,t)=>who+"_"+t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),clip=n=>clips[n]??=Object.assign(new Audio(),{preload:"auto",src:`voices/${n}.mp3`});
