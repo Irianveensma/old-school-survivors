@@ -1,0 +1,17 @@
+# the real route: an old save with safe islands gets the four bosses, each win counts, and the vault opens after all four
+import sys,os;sys.path.insert(0,os.path.expanduser('~/w'))
+from gt import G
+g=G(900,560);p=g.g
+old="""()=>{const C=__g.camps,isl=C.map((c,i)=>c.isle!==undefined?i:-1).filter(i=>i>=0);localStorage.setItem('osrs-game-look','{}');localStorage.setItem('osrs-game-help','1');localStorage.setItem('osrs-game-world',JSON.stringify({hero:{way:[0,1],last:0,camps:[0,3,...isl],lairs:[0,1,2,3,4,5],marks:[1],chests:{},seen:[2424],gates:__g.gates.map(q=>q.stage),t:900,x:288,z:-284,lvl:60,xp:0,gold:300,kills:9,opened:1,own:['sword',4716],eq:{weapon:'sword',head:4716},lootQ:0,ups:{strength:5,attack:5,hitpoints:5},pend:0}}));return isl}"""
+print('islands',g.ev(old));p.reload();p.wait_for_function("window.__g");g.start('open','hero')
+print('old save',g.ev("()=>{window.__r=__g.R.render;__g.R.render=()=>{};__g.step(1/30);const R=__g.RM;return [R.S.isb,R.S.camps,R.ready(),R.goal(),R.tally()[3],R.tally()[1]]}"))
+for k in (0,3,1,2):
+    print(k,g.ev("""k=>{const g=__g,G=g.G,R=g.RM,S=R.S,c=g.camps.find(c=>c.isle===k),st=n=>{for(let i=0;i<n;i++){if(g.mode!=='play'){if(g.mode==='level')document.querySelector('#choices button').click();else g.back();}G.hp=G.s.maxhp;G.lootQ=G.pend=0;g.step(1/30);}};
+    G.x=c.x+.5;G.z=-(c.y-30);g.W.flow(c.x,-c.y);let q=null;for(const d of [8,10,12,14]){q=g.W.near(c.x,-(c.y-d));if(q)break;}G.x=q.x;G.z=q.z;g.W.stream(G.x,G.z,true);G.y=g.W.height(G.x,G.z);st(20);const e=G.E.find(e=>e.d.isle);if(!e)return 'NO BOSS '+G.x+','+G.z;const o=[e.k,R.goal(),e.hp|0,G.E.filter(e=>!e.dead).length];let n=0;while(!e.dead&&n++<400){st(10);e.hp-=0;g.hurt(e,e.max/12);}st(150);return [...o,'dead',e.dead,'after',n/3|0,'s',R.tally()[3],R.goal(),G.campUp]}""",k),g.er[:2],flush=True)
+    p.wait_for_timeout(3900);print('  note',g.ev("()=>[...document.querySelectorAll('#toasts div,#hint')].map(d=>d.innerText).slice(-3)"))
+print('vault',g.ev("()=>{const R=__g.RM;R.save();const s=JSON.parse(localStorage.getItem('osrs-game-world')).hero;return [R.ready(),R.goal(),s.isb,s.camps]}"))
+p.reload();p.wait_for_function("window.__g");g.start('open','hero');print('again',g.ev("()=>{__g.step(1/30);return [__g.RM.ready(),__g.RM.goal()]}"))
+# a test leaves the save alone, and ends in the end screen
+print('test',g.ev("()=>{window.__s=localStorage.getItem('osrs-game-world');__g.testIsle('mother')}"));p.wait_for_timeout(300);p.wait_for_function("()=>__g.mode==='play'",timeout=30000)
+print(g.ev("()=>{const g=__g,G=g.G;for(let i=0;i<40;i++)g.step(1/30);const e=G.E.find(e=>e.d.isle);let n=0;while(!e.dead&&n++<400){for(let i=0;i<10;i++){if(g.mode!=='play'&&g.mode!=='soup')g.back();G.hp=G.s.maxhp;g.step(1/30);}g.hurt(e,e.max/12);}for(let i=0;i<150&&g.mode!=='soup';i++){if(g.mode!=='play')g.back();g.step(1/30);}g.RM.save();return [g.mode,document.querySelector('#ends').textContent,document.querySelector('#again').textContent,(()=>{const a=JSON.parse(window.__s).hero,b=JSON.parse(localStorage.getItem('osrs-game-world')).hero;return Object.keys({...a,...b}).filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k])).map(k=>[k,a[k],b[k]])})()]}"),g.er[:3])
+p.screenshot(path='/tmp/isend.png');p.click('#again');p.wait_for_timeout(500);p.wait_for_function("()=>__g.mode==='play'",timeout=30000);print('again',g.ev("()=>{for(let i=0;i<40;i++)__g.step(1/30);return __g.G.E.filter(e=>e.d.isle).map(e=>e.k)}"),g.er[:3]);g.b.close()

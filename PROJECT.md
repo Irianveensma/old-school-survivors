@@ -139,3 +139,9 @@ Random event lines are recordings: change a line in game.js or data.js, then als
 - Level 99 gives the three skill capes (`cape99m`, `cape99r`, `cape99w` in `gear.js`).
 - `RARE`: one rare drop per monster type, three times as likely on a slayer task for it. `PET`: boss pets, looks only. Every fifth slayer task is a long one, +1% damage for good, 25 at most. All of it is in `G.log_`, saved as `log`, and shown in the pause menu's collection log.
 - `G.s.farm` is the strength that came from farming. It is divided out of `G.bd`, so bosses don't grow with it. Test: `tests/farm.py`.
+
+## Island bosses
+- `isle.js` has the four fights (`ISLEB`: spells, phases, tricks, lines, story hints) and `beasts.js` their models, all built by code. Numbers (health, damage) are in `BOSS` in `data.js`: `mother`, `queen`, `vetion`, `zuk`.
+- Easy to insane: Lantern Isle (earth), Tidewane (fire), Palimpsest (death), Kettle Rock (blood). Each trains something the Wise Old Man does: jumping and casts, turning beams, fakes and turning safe spots, closing rings and moving cover.
+- An island is safe once its boss is dead. All four, with the portals, open the vault. A save from before these bosses (`S.isb` missing) gets its islands back once, unless the final boss was beaten.
+- `least` is the shortest time a phase can last. `tests/isle.py <boss> <difficulties> still,plays` checks the balance, `tests/isles.py` the real route and the test buttons.
