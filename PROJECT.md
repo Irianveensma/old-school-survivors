@@ -145,3 +145,8 @@ Random event lines are recordings: change a line in game.js or data.js, then als
 - Easy to insane: Lantern Isle (earth), Tidewane (fire), Palimpsest (death), Kettle Rock (blood). Each trains something the Wise Old Man does: jumping and casts, turning beams, fakes and turning safe spots, closing rings and moving cover.
 - An island is safe once its boss is dead. All four, with the portals, open the vault. A save from before these bosses (`S.isb` missing) gets its islands back once, unless the final boss was beaten.
 - `least` is the shortest time a phase can last. `tests/isle.py <boss> <difficulties> still,plays` checks the balance, `tests/isles.py` the real route and the test buttons.
+
+## Touch and controller
+- `input.js` feeds touches and the controller into the same key list as the keyboard. `dev.k` in `core.js` is what is in use now: `keys`, `pad` or `touch`; `kn()` gives the matching button name for hints, `kn0()` the real key.
+- `nav()` walks the highlight over every open screen with a controller. A new screen needs a line in `TOP` with its close button.
+- Tests: `tests/pad.py new|game|end` (every button reachable), `tests/touch.py phone|small|tablet|upright|pad|keys`.
