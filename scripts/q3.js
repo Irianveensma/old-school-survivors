@@ -1,0 +1,4 @@
+import {open,render,part,merge} from "./lib.js";import {IndexType} from "osrscachereader";import fs from "fs";import {createCanvas} from "canvas";const c=await open("./work/cache.zip");
+const cv=createCanvas(1200,150),g=cv.getContext("2d");let k=0;for(const q of [217,28515,320,189,185,46916,63135,3010]){const p=merge([await part(c,q)]);p.scale=[1,1];g.drawImage(render(p,p.verts,{w:150,h:150}),k++*150,0);}fs.writeFileSync("work/q3.png",cv.toBuffer());
+for(const t of [34,8,22,12,1,17,24,59,40]){const d=await c.getDef(IndexType.TEXTURES,0,t,{loadSprites:true});const f=await c.getAllFiles(IndexType.SPRITES.id,d.fileIds[0]);const s=f[0].def;console.log(t,d.field1777,Object.keys(s).join(),JSON.stringify(s.sprites?Object.keys(s.sprites[0]):0).slice(0,200),s.sprites?.[0]?.pixels?.slice?.(0,4));}
+process.exit(0)

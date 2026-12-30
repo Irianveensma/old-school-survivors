@@ -1,0 +1,9 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']);g=b.new_page(viewport={'width':800,'height':450});er=[];g.on('pageerror',lambda e:er.append(str(e)));g.on('console',lambda m:er.append(m.text[:300]) if m.type=='error' else None)
+    g.goto('file:///home/claude/osrs/out/Old-School-Survivors.html');g.wait_for_function("window.__g");g.click('[data-c=torag]');g.click('#practice');g.wait_for_selector('#help:not([hidden])',timeout=60000);print('help',g.evaluate('__g.mode'));g.click('#helpok');g.wait_for_function("__g.mode==='play'",timeout=60000);g.wait_for_timeout(500)
+    st=lambda:g.evaluate("()=>{const G=__g.G;return [__g.mode,+G.x.toFixed(1),+G.z.toFixed(1),G.pray,+G.yaw.toFixed(2),!!document.pointerLockElement,+G.y.toFixed(2)]}")
+    print(st());g.keyboard.down('KeyW');g.wait_for_timeout(1500);g.keyboard.up('KeyW');print('W',st());g.keyboard.press('Digit2');g.wait_for_timeout(300);print('2',st());g.keyboard.press('Digit2');g.wait_for_timeout(300);print('2 off',st())
+    g.mouse.move(400,200);g.mouse.move(520,220);g.wait_for_timeout(300);print('mouse',st());g.keyboard.press('Space');g.wait_for_timeout(250);print('jump',st());g.wait_for_timeout(4000);print('stat',g.evaluate("JSON.stringify(__g.G.stat)"))
+    g.keyboard.press('Escape');g.evaluate("document.exitPointerLock()");g.wait_for_timeout(500);print('esc',st());g.click('#popt');
+    k=g.locator('#keys > div',has_text='Protect from Melee').locator('button').first;k.click();g.wait_for_timeout(100);g.keyboard.press('KeyF');g.wait_for_timeout(100);print('bind',k.inner_text(),g.locator('#prayers kbd').first.inner_text());g.click('#setclose');g.click('#resume');g.wait_for_timeout(300);g.keyboard.press('KeyF');g.wait_for_timeout(300);print('F',st());print(er[:4]);b.close()

@@ -1,0 +1,7 @@
+import {open,npc,render,deform,pose,sequence,part,merge} from "./lib.js";import {IndexType} from "osrscachereader";import fs from "fs";import {createCanvas} from "canvas";const c=await open("./work/cache.zip");
+const C=JSON.parse(fs.readFileSync("work/catalog.json"));const hats=[];for(const x of C.filter(x=>x.kind==="npc")){const n=await c.getNPC(x.id);const h=n.models.filter(m=>(m>=41430&&m<=41490)||m===50069);if(h.length)hats.push(x.name+":"+h);}console.log("hats",hats.join(" | "));
+for(const id of [3105,390,5792,3138])console.log(id,JSON.stringify((await c.getNPC(id)).models));
+for(const m of [1249,6745,12926,731,17414]){const d=await c.getDef(IndexType.MODELS,m,0,{cacheResults:false});const o={};d.faceColors.forEach((f,i)=>{const k=[f&65535,d.faceTextures?.[i],d.faceRenderTypes?.[i],d.faceAlphas?.[i]].join("/");o[k]=(o[k]||0)+1;});console.log(m,d.faceCount,"tc",[...new Set(d.textureCoords||[])].slice(0,5),JSON.stringify(o).slice(0,500));}
+const L=[];const m=await npc(c,2189);L.push(render(m,deform(m,pose(m,(await sequence(c,2618)).frames[0])),{w:400,h:400}));const big={...m,faces:m.faces.filter(f=>f.a===0)};L.push(render(big,deform(m,pose(m,(await sequence(c,2618)).frames[4])),{w:400,h:400}));
+for(const q of [41444,41449,50069,41454]){const p=merge([await part(c,q)]);p.scale=[1,1];L.push(render(p,p.verts,{w:200,h:200}));}
+const cv=createCanvas(1200,600),g=cv.getContext("2d");L.forEach((i,k)=>g.drawImage(i,k<2?k*400:(k-2)*200,k<2?0:400));fs.writeFileSync("work/q2.png",cv.toBuffer());process.exit(0)

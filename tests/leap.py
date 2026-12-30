@@ -1,0 +1,15 @@
+import sys;sys.path.insert(0,'scripts')
+from gt import G
+from PIL import Image
+g=G();pick=None
+for st in('falador','lumbridge','wilderness'):
+    g.start(st,'dharok');g.g.wait_for_timeout(250)
+    r=g.ev("""()=>{const G=__g.G,W=__g.W,R=__g.R,r=R.render;R.render=()=>{};const O=W.h.OFF,D=W.D;W.flow(G.x,G.z);const T=[];for(let x=O;x<W.W;x++)for(let y=1;y<D-1;y++){const i=x*D+y;if((W.fl[i]&3)||W.dist[i]>1e8)continue;for(const [dx,dy,k] of [[-1,0,0],[0,1,1],[1,0,2],[0,-1,3]]){const j=(x+dx)*D+y+dy;if((W.fl[j]&3)!==2||W.below(x+dx,y+dy)<0)continue;const e=(W.ed[i]&(1<<k))||(W.ed[j]&[4,8,1,2][k]);const h=e?Math.max(W.oh[i],W.oh[j])/32:0;T.push({x:x+.5,z:-y-.5,dx,dz:-dy,h,f:Math.floor(x/O)});}}
+     const can=T.filter(t=>t.h<=1.4),wall=T.filter(t=>t.h>1.4);let ok=0,bad=[],esc=0;const go=t=>{G.E=[];G.climb=null;G.air=false;G.fell=0;G.froze=0;G.x=t.x;G.z=t.z;G.y=W.height(t.x,t.z);G.hp=99;G.stCd=5;G.vy=0;const y0=G.y;for(let i=0;i<50;i++){G.spawnT=1e9;G.champT=1e9;G.stCd=5;G.yaw=Math.atan2(t.dx,t.dz)+Math.PI;__g.down.clear();__g.down.add('KeyW');if(i===0)__g.hit.add('Space');__g.step(1/30);}__g.down.clear();return{f:Math.floor(G.x/O),drop:y0-G.y,solid:W.solid(W.at(G.x,G.z)),air:G.air};};
+     const S=can.sort(()=>Math.random()-.5).slice(0,60);for(const t of S){const q=go(t);if(q.f<t.f&&!q.air&&!q.solid)ok++;else bad.push([t.f,t.h.toFixed(2),q.f,q.air,q.solid]);}for(const t of wall.sort(()=>Math.random()-.5).slice(0,40)){const q=go(t);if(q.f<t.f){const l=Math.hypot(((G.x%O)-(t.x%O))*t.dz,(G.z-t.z)*t.dx);if(l<.6)esc++;}}R.render=r;const v=can.find(t=>t.h>.4&&t.f===1)??can[0];return {spots:can.length,rails:can.filter(t=>t.h>0).length,tested:S.length,landed:ok,bad:bad.slice(0,5),throughHighWalls:esc,v}}""")
+    print(st,{k:v for k,v in r.items() if k!='v'})
+    if st=='falador':pick=r['v']
+g.start('falador','dharok');g.g.wait_for_timeout(200)
+o=Image.new('RGB',(1920,540))
+g.ev("t=>{const G=__g.G,W=__g.W;G.E=[];G.x=t.x;G.z=t.z;G.y=W.height(t.x,t.z);G.stCd=9;G.yaw=Math.atan2(t.dx,t.dz)+Math.PI;G.pitch=.35;for(let i=0;i<11;i++){G.spawnT=9;G.yaw=Math.atan2(t.dx,t.dz)+Math.PI;__g.down.add('KeyW');if(i===0)__g.hit.add('Space');__g.step(1/30);}document.querySelector('#banner').classList.remove('on')}",pick);g.g.wait_for_timeout(300);g.shot('work/c.png');o.paste(Image.open('work/c.png').convert('RGB').resize((960,540)),(0,0))
+g.ev("()=>{__g.down.clear();const G=__g.G;for(let i=0;i<40;i++){G.spawnT=9;__g.step(1/30)}G.E=[];G.ups={cannon:3};G.spell={};const e=__g.spawn('guest1',G.x,G.z);const p=__g.W.spot(G.x,G.z,6,9);e.x=p.x;e.z=p.z;e.hp=1e9;for(let i=0;i<50&&!G.can;i++){G.spawnT=9;G.pend=0;e.fr=1;G.atkT=9;__g.step(1/30)}const c=G.can;G.x=c.x-Math.cos(c.a)*2.6;G.z=c.z+Math.sin(c.a)*2.6;G.y=__g.W.height(G.x,G.z);for(let i=0;i<14;i++){G.spawnT=9;e.fr=1;G.atkT=9;__g.step(1/30);if(G.P.some(p=>p.t<.09&&p.t>.02))break;}G.yaw=Math.atan2(G.x-c.x,G.z-c.z);G.pitch=.4;}");g.shot('work/c.png');o.paste(Image.open('work/c.png').convert('RGB').resize((960,540)),(960,0));o.save('work/leap.png');print(g.er[:3])

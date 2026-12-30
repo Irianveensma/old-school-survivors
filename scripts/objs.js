@@ -1,0 +1,2 @@
+import {open} from "./lib.js";import {IndexType,ConfigType} from "osrscachereader";import fs from "fs";const c=await open("./work/cache.zip");
+const o=(await c.getAllDefs(IndexType.CONFIGS,ConfigType.OBJECT)).filter(Boolean);fs.writeFileSync("work/objs.json",JSON.stringify(o.map(n=>({id:n.id,name:n.name,models:n.objectModels,types:n.objectTypes,an:n.animationID,sx:n.sizeX,sy:n.sizeY}))));console.log("objs",o.length);process.exit(0)

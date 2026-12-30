@@ -1,0 +1,8 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']);g=b.new_page(viewport={'width':1380,'height':820});er=[];g.on('pageerror',lambda e:er.append(str(e)));g.on('console',lambda m:er.append(m.text) if m.type=='error' else None)
+    g.goto('file:///home/claude/osrs/out/OSRS-model-viewer.html',timeout=90000);g.wait_for_selector('body[data-ready]',timeout=60000);g.evaluate("document.querySelector('#tl').value=.35;document.querySelector('#tl').dispatchEvent(new Event('input'))");g.wait_for_timeout(700);g.screenshot(path='work/s1.png')
+    g.click('#cats button[title="God Wars"]');g.wait_for_timeout(1500);g.evaluate("__v.play('godwars_bandos_attack');document.querySelector('#tl').value=.4;document.querySelector('#tl').dispatchEvent(new Event('input'))");g.wait_for_timeout(600);g.screenshot(path='work/s2.png')
+    g.evaluate("__v.pick(__v.I.find(x=>x.i===4151&&x.c==='weapons-melee'))");g.wait_for_timeout(1500);g.screenshot(path='work/s3.png')
+    bad=g.evaluate("""async()=>{const o=[];for(const x of __v.I.filter(x=>x.t&&!/gear|weapons/.test(x.c))){try{await __v.pick(x);await new Promise(r=>{const t=performance.now();(function f(){__v.cur===x&&document.querySelector('#load').hidden?r():performance.now()-t>8000?r(o.push(x.n+' timeout')):setTimeout(f,10)})()});if(__v.clips.length!==x.a.length)o.push(x.n+' '+__v.clips.length+'/'+x.a.length);}catch(e){o.push(x.n+e)}}return o}""");print('fout',bad,er[:5])
+    g.set_viewport_size({'width':390,'height':780});g.wait_for_timeout(500);g.screenshot(path='work/s4.png');b.close()

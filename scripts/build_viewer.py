@@ -1,0 +1,1 @@
+h=open('viewer/page.html').read().replace('__INDEX__',open('work/v_index.json').read().replace('</','<\\/')).replace('__JS__',open('work/v.js').read().replace('</script','<\\/script'));a,b=h.split('__MODELS__');open('out/OSRS-model-viewer.html','w').write(a+open('work/v_models.html').read()+b)

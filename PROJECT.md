@@ -1,0 +1,73 @@
+# Old School Survivors: project notes
+
+Private fan-made single-player game in the style of Old School RuneScape: third-person camera like Risk of Rain 2, hordes and auto-attack like Vampire Survivors. three.js, one HTML file. Not monetised, personal use. Models and maps are Jagex's.
+
+## Rules
+- All text in the game is English. Keep the original OSRS look, models and animations.
+- Prayer flicking is the core mechanic. Special attacks have a visible reach; walls and distance protect you.
+- Artifact: "Old School Survivors", 82cd63f1-a5b8-4f84-9e86-a0bd1c9265e0. It must stay one HTML file under 15.9 MB (separate map files are not served there).
+
+## In the game
+- Fighters: Torag, Dharok, Karil, Ahrim. Each has wearable gear in 9 slots with set bonuses.
+- Stages: Lumbridge (Graardor), Falador Massacre (6-6-6 PKer), Wilderness (Maxed PKer), God Wars Dungeon (four generals), TzHaar Fight Cave (TzTok-Jad).
+- Jad: every attack must be blocked, a miss costs up to 80% of max health, he takes 40% damage unless weakened by a block, healers at 50%, double attacks below 50%. Beating him unlocks the Fire cape for every run.
+- Special events: Sandwich lady, Evil Bob, Genie, Sergeant Damien, Mysterious Old Man, Drunken Dwarf.
+- Chinchompas explode 2 seconds after death. Magnets pull in experience and coins. Opened chests come back after 55 seconds elsewhere.
+- Stairs and ladders, upper floors, jumping off balconies, champions, flick streaks, settings with rebindable keys.
+
+## Open world
+- `game/src/open.js` makes the land from a fixed seed (576 x 576 tiles, own places and names, no map data), and streams it in pieces around the player. `game/src/roam.js` has the rules: 3 camps per region open its lair, waystones for travel, gates to the five stages, world map, one save, for your own character in localStorage `osrs-game-world`.
+- Prayers: `PRAY_TIME` and `PRAY_CD` in game.js (3 seconds each). `FLICK_GAP` keeps two prayer hits at least 3.2 seconds apart.
+- Random event numbers are settings (`ev...` in core.js), with sliders under Settings > Admin.
+
+## Planned
+- Free roam through all of Gielinor with teleports, charter ships and dungeons. Survey: 2964 map squares, 10.6 MB map data, 24308 unique models (about 24 MB). Too big for the artifact, so for the offline version, loading squares around the player.
+
+## Building
+- Needs: Node (`osrscachereader`, `three`, `esbuild`, `canvas`), Python (Pillow, numpy, Playwright), and OSRS cache 2807 from archive.openrs2.org saved as `work/cache.zip` (not included, 205 MB).
+- `scripts/map.mjs <name> x0 y0 x1 y1 plane` bakes a map. fightcave: 2368 5056 2432 5120 0. Others: lumbridge 3174 3182 3290 3318 0, falador 2934 3302 3068 3400 0, wilderness 3130 3600 3250 3710 0, godwars 2816 5250 2944 5376 2.
+- `scripts/export.js [category]` exports models from `work/catalog.json`; `scripts/gamepack.py` packs those the game uses; `scripts/build_game.py` makes the HTML. The packed results are in `game/assets`, so changing only game code needs just `build_game.py`.
+- Game code: `game/src` (core, world, player, data, game), page and CSS in `game/page.html`. Tests: `scripts/bot.py`, `tests/`.
+
+## Character, gear and travel (30 Dec 2026)
+- `look.js` holds the parts and colours of the character creator, `closet.js` the creator, the gear screen (I) and the "choose your find" cards, `gear.js` all 87 items and `kit()`, the starting gear, the 11 slots and `convert()` for saves of the earlier Barrows fighters.
+- Harbours: `open.js` finds a spot on the coast for each outer region (`PN`), `harbour()` builds pier, houses and ship. Islands are in `ISLE`; their waystone, camp and landmark carry `isle`, and do not count for the three camps of a region.
+- New entries in WAY, CAMP and MARK must go at the end: saves refer to them by number.
+- Teleport (T): `TELE_T` seconds to cast, `TELE_CD` seconds between casts, both in `roam.js`. Ship prices: `fare()`.
+- The five old stages can be reached by gate or by teleport.
+
+## Items, power-ups and scenery (30 December, later)
+- `scripts/build_icons.py` draws the item pictures: build_game, build_icons, build_game.
+- `UPS` entries with `of:` are power-ups for one ability (ability level 2 or higher). `SLAY` holds the slayer tasks.
+- Scenery in `open.js`: the owner tried a version in the style of the supplied areas and asked for the earlier style back. Keep the earlier style.
+- Nine hand-made items were taken out on request; `GONE` in gear.js converts saves.
+- Only the starter weapons may be remodelled by hand. Leave all other gear alone unless the owner asks.
+- Prayer altars: `BLESS_*` in game.js. Capes: `cape()` in core.js draws one side only and drops the black texture helper face of the Infernal cape.
+- Face: mouth and chin are part of the full beard model; `jaw()` in look.js fills them in for every other beard choice.
+- `waystone()` in open.js builds the travel stones. `tidy()` in world.js drops the black texture helper faces on Falador's roofs (the same black is real in other areas).
+
+## Upgrade ladders (30 December)
+- `game/src/gear.js`: every item has `next`; `FIRST` is where an empty slot starts; `steps(eq)` gives the possible upgrades. One item per slot: an upgrade replaces the old one. Steps with `pre` come before Barrows and never have a set effect.
+- `game/src/tiers.js`: looks of the steps. They are parts of the outfits already in the game (`PIECE`), recoloured by `dye` rules, for model and picture alike.
+- Monsters drop plain steps (`DROP*` in game.js); chests, bosses and slayer tasks give a choice of three.
+
+## Abilities from the skills (`game/src/abil.js`)
+Nineteen abilities next to the original spells, each with one power-up (texts in `UPS` in data.js, numbers in `step()` in abil.js). `struck` (weapon hit), `died`, `more` (extra damage on the marked enemy) and `lure` (training dummy) are called from game.js. Up to `ABMAX` = 6 known at once; `levelUp` mixes skills 40%, abilities 42%, power-ups 18%. `o.dot` = damage over time: no crit, no white flash. Red on the ground is only for enemy attacks, so abilities never use it. Icons are pixel art in `ART`.
+the owner asked to make the new ones better instead of weakening Fire Wave (2026-12-30). `POW` in abil.js is the extra damage at level 5. Measured at max against a crowd: 590-770 per second for the area ones, Fire Wave 840; harpoon, dash, pickpocket and thralls 160-360 because they do something else too.
+
+## Music and voices
+`music/` and `voices/` are files next to the page (the page itself is near its 15.9 MiB limit); publish them with it. `game/src/music.js` picks the mood: village (menu, towns, ports), kiln (Fight Cave), drive (everything else), two versions take turns. Music files come from the owner, re-encoded to 128 kbps at even loudness without their tags.
+Random event lines are recordings: change a line in game.js or data.js, then also in `scripts/voices.py` and run that (Kokoro, Apache 2.0). Settings: `vol`, `music`, `sfx`, `voice`, `mute`; N mutes everything.
+
+## Difficulty, loot and bosses
+- `heat()` in `game.js` goes from 0 to 1 (and slowly on to 2) with time in a stage or with the region in the open world. It drives monster speed, health, damage, shooters, flanking and `fireRain` (red circles aimed at you when you stand still). Constants: `HEAT, FLOOR, AHEAD, FIRE, FIREP, STILL`.
+- Gear from monsters: `DROP0, DROPK, DROPT, PLATET`. Bones and fish: `BONE_GAP, FISH_GAP`. Slayer pause: `TASK_WAIT`.
+- Stages: `MINI_AT` (strong enemies) and `BOSS_WAIT` (the boss comes by himself).
+
+## Objectives and quests
+- `goals()` and `hudGoals()` in `game.js`, `tally()` in `roam.js`: the corner of the screen and the map.
+- `quest.js`: `QUESTS` has one per stage, `LANDS` one per open world region (in the order of `REG`; saves refer to them by number). A part is something to stay at (`hold`, `mob`) or monsters to defeat (`kill`, `need`). The open world keeps them in the save as `qs` (done) and `qa` (busy).
+- Chests are only drawn on the floor you are on.
+
+## Ability pictures
+- `scripts/abicons.js` draws them from small 3D shapes; `python3 scripts/build_abicons.py <chrome>` writes `game/assets/abicons.json`.

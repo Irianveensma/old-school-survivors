@@ -1,0 +1,23 @@
+// Background music: files next to the page in music/. Two versions per mood take turns; moods fade into each other.
+import {set,save} from "./core.js";import LINES from "./voices.json";
+const TRACKS={village:["music/village-1.mp3","music/village-2.mp3"],drive:["music/drive-1.mp3","music/drive-2.mp3"],kiln:["music/kiln-1.mp3"]};
+const FADE=2.2,LINGER=5;// seconds to fade, and seconds in a new place before the mood changes
+const at={village:Math.random()*2|0,drive:Math.random()*2|0,kiln:0},el={};let now=null,want=null,wt=0,woke=false,duck=1;
+function audio(k){if(el[k])return el[k];const a=el[k]=new Audio();a.preload="auto";a.lvl=0;a.src=TRACKS[k][at[k]];a.addEventListener("ended",()=>{at[k]=(at[k]+1)%TRACKS[k].length;a.src=TRACKS[k][at[k]];if(now===k&&on())go(a);});a.addEventListener("error",()=>{a.bad=(a.bad??0)+1;if(a.bad<4)setTimeout(()=>a.load(),8000);});return a;}
+const on=()=>woke&&!document.hidden&&!set.mute&&set.music>0&&set.vol>0,go=a=>{if(a.error||a.wait)return;a.wait=true;a.play().catch(()=>{}).finally(()=>{a.wait=false;});};
+// browsers only allow sound after a click or key
+for(const t of ["pointerdown","keydown"])addEventListener(t,()=>{woke=true;},true);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){for(const k in el)el[k].pause();hush();}});
+export function toggleSound(){set.mute=!set.mute;save();return !set.mute;}
+export function music(dt,mood,quiet,linger=LINGER){if(mood!==want){want=mood;wt=0;}wt+=dt;if(now===null||(now!==want&&wt>linger))now=want;duck+=((talking()?.35:quiet?.45:1)-duck)*Math.min(1,dt*4);
+ if(!on()){for(const k in el)if(!el[k].paused)el[k].pause();return;}
+ audio(now);for(const k in el){const a=el[k],t=k===now?1:0;a.lvl=t>a.lvl?Math.min(1,a.lvl+dt/FADE):Math.max(0,a.lvl-dt/FADE);a.volume=Math.min(1,a.lvl*a.lvl*duck*set.music/100*set.vol/100);if(t&&a.paused&&!a.ended)go(a);else if(!t&&a.lvl===0&&!a.paused)a.pause();}}
+// ---------- spoken lines: voices/<who>_<line>.mp3, made by scripts/voices.py. A line without a recording stays silent.
+const HAS=new Set(LINES),clips={};let cur=null;
+const key=(who,t)=>who+"_"+t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),clip=n=>clips[n]??=Object.assign(new Audio(),{preload:"auto",src:`voices/${n}.mp3`});
+const talking=()=>cur&&!cur.paused&&!cur.ended;
+export function speak(who,text,near=1){const n=key(who,text);if(cur){cur.pause();cur=null;}if(!HAS.has(n)||!woke||document.hidden||set.mute||!set.voice||!set.vol)return n;const a=clip(n);a.volume=Math.min(1,near*set.voice/100*set.vol/100);try{a.currentTime=0;}catch{}cur=a;a.play().catch(()=>{});return n;}
+// fetch everything someone can say as soon as they show up, so that the first word is on time
+export const fetchVoice=who=>{if(set.mute||!set.voice||!set.vol)return;for(const n of LINES)if(n.startsWith(who+"_")&&!/^bob_\d/.test(n))clip(n);if(who==="bob")clip(key("bob",set.evFishN+" fish. Now."));};
+export const hush=()=>{if(cur){cur.pause();cur=null;}};
+export const musicState=()=>({now,woke,el:Object.fromEntries(Object.entries(el).map(([k,a])=>[k,{src:a.src.split("/").at(-1),t:+a.currentTime.toFixed(1),vol:+a.volume.toFixed(2),paused:a.paused,bad:a.bad??0}])),raw:el,voice:cur&&{src:cur.src.split("/").at(-1),t:cur.currentTime,vol:cur.volume,err:!!cur.error}});

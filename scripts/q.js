@@ -1,0 +1,4 @@
+import {open} from "./lib.js";import {IndexType} from "osrscachereader";const c=await open("./work/cache.zip");
+for(const id of [3127,7706,319,5779,494,2042,8713,8615,239,13668,2189,2190,3116,1673,7864,7257,6611,6612,5862]){const n=await c.getNPC(id);console.log(id,n.name,"m",JSON.stringify(n.models),"rc",JSON.stringify(n.recolorToFind),JSON.stringify(n.recolorToReplace),"rt",JSON.stringify(n.retextureToFind),JSON.stringify(n.retextureToReplace),"full",n.fullRecolor,"st",n.standingAnimation);}
+for(const m of (await c.getNPC(2189)).models.concat((await c.getNPC(3116)).models)){const d=await c.getDef(IndexType.MODELS,m,0,{cacheResults:false});const h={};d.faceAlphas?.forEach(a=>h[a]=(h[a]||0)+1);console.log("tzkih",m,d.faceCount,JSON.stringify(h),[...new Set(d.faceTextures||[])].slice(0,6),[...new Set(d.faceColors)].slice(0,8),[...new Set(d.faceRenderTypes||[])].slice(0,6));}
+process.exit(0)
