@@ -124,3 +124,7 @@ Random event lines are recordings: change a line in game.js or data.js, then als
 - Prayers cost nothing. A press lasts `PRAY_TIME` (5 s after an altar) and the same prayer waits `PRAY_CD`. There are no prayer points and nothing drains them.
 - Prayer bonus on gear and the Prayer skill heal you when you block with the right prayer (`s.block`: 3 per level plus half the bonus). In the final boss fight nothing heals.
 - Bones, Saradomin's favour and Mod Ash give special attack energy.
+
+## Look of the open world
+- `surface.js` paints 15 small pictures by code (stone, plaster, timber, tiles, leaves, bark, rock, needles, boards, grass, sand, snow, earth, burnt ground). `Mesher.as(PICTURE, f)` in `open.js` picks one for the shapes in `f`; `LOOK` gives some colours a standard picture.
+- Land further than `NEAR` tiles is built with `m.low`: plain trees, no small things on the ground. `stream()` swaps a piece when you get close. Keep new small props out of the `low` version.
