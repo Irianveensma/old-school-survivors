@@ -77,7 +77,7 @@ Random event lines are recordings: change a line in game.js or data.js, then als
 
 ## Final boss
 - The Wise Old Man: `final.js` (phases `PH`, damage per mistake `COST`, patterns `PAT`, scenes), `arena.js` (the vault and all warnings on its floor), `Figure` in `player.js` (his looks).
-- Opens in Harrowford once every portal and every island is done. No healing, no checkpoints. Flow: phase 1, phase 2, fake win screen, secret phase, fake credits, party hat scene (cannot be skipped), last phase.
+- Opens in Harrowford once every portal and every island is done. No checkpoints. Healing works fully on Easy, for half on Medium and not at all on Master (`HEAL`). Flow: phase 1, phase 2, fake win screen, secret phase, fake credits, party hat scene (cannot be skipped), last phase.
 - Nothing in there is saved except a real win: `finalWon()` in `roam.js` gives the blue partyhat (item 1042).
 - His health drops no faster than each phase's `min` seconds allow. Prayer attacks are at least 3 seconds apart.
 - To try it: "Test the final boss" in the menu, or a phase of choice and "Can't die" under Settings, Admin.
@@ -122,7 +122,7 @@ Random event lines are recordings: change a line in game.js or data.js, then als
 
 ## Prayer
 - Prayers cost nothing. A press lasts `PRAY_TIME` (5 s after an altar) and the same prayer waits `PRAY_CD`. There are no prayer points and nothing drains them.
-- Prayer bonus on gear and the Prayer skill heal you when you block with the right prayer (`s.block`: 3 per level plus half the bonus). In the final boss fight nothing heals.
+- Prayer bonus on gear and the Prayer skill heal you when you block with the right prayer (`s.block`: 3 per level plus half the bonus). In the final boss fight that follows `HEAL` in `final.js`.
 - Bones, Saradomin's favour and Mod Ash give special attack energy.
 
 ## Look of the open world

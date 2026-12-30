@@ -1,6 +1,8 @@
-// The final boss: the Wise Old Man. No healing, no checkpoints, and he does not stay dead the first time. Or the second.
+// The final boss: the Wise Old Man. No checkpoints, and he does not stay dead the first time. Or the second.
 import {T,$,U,FOG,scene,cam,models,set,diff,sfx,jingle,clamp,lerp,rnd,pick,angd} from "./core.js";import {Figure} from "./player.js";import {MID,RAD} from "./arena.js";import {speak,again} from "./music.js";import {Sh} from "./look.js";import {still} from "./player.js";
 const CX=MID,CZ=-MID,TAU=Math.PI*2;
+// how much of your healing works in here: all on Easy, half on Medium, nothing on Master
+const HEAL=[1,.5,0];
 // share of your health a mistake costs on Medium. Easy takes .7 of it, Master 1.3
 const COST={pray:.8,zone:.55,line:.6,wave:.5,bullet:.4,safe:1.2},HARD=[.7,1,1.3];
 // per phase: name, health, fewest seconds it lasts whatever you wear, seconds between prayer attacks, their wind-up, the speed of the patterns
@@ -61,7 +63,7 @@ export function finale(A){const g=()=>A.G;let F=null,e=null,SG=null;const wom=()
   // in the last phase a second, lighter attack runs along
   if(F.ph===3&&["comb","half","steps"].includes(k)&&Math.random()<.65)at(.8,()=>{for(let j=0;j<12;j++)bullet(aim()+.26+j*TAU/12,5.2);});if(F.ph>=2&&["rain","burst"].includes(k)&&Math.random()<.6)at(1,()=>wave(8));}
  function clear(){F.Z=[];F.L=[];F.R=[];F.B=[];F.S=null;F.q=[];g().flicks=[];g().P=[];}
- // ---------- being hit. Nothing heals, and there is a short moment of mercy between two hits
+ // ---------- being hit. There is a short moment of mercy between two hits
  function hit(k){const G=g();if(F.st!=="fight"||G.over||G.won)return false;if(k!=="pray"&&(G.inv>0||F.mercy>0))return false;const d=Math.round(G.s.maxhp*COST[k]*mult());F.mercy=.9;G.stat.taken+=d;F.hits.push([F.ph,F.pat,k,+F.t.toFixed(1)]);A.splat(G.x,G.y+1.1,G.z,d,1);sfx("hit",1);G.pf=.25;G.shake=Math.min(1,G.shake+.5);if(F.god){F.saved=(F.saved||0)+1;return true;}G.hp-=d;F.hp=G.hp;if(G.hp<=0){G.last=e;clear();A.over(e);talk("kill",4);pose("emote_cheer");}else if(Math.random()<.4)talk(pick(["slow","sit"]),2);return true;}
  // ---------- his health goes down no faster than the phase allows
  function take(d){if(F.st!=="fight")return 0;d=Math.min(d,F.bud);F.bud-=d;if(e.hp-d<=1){d=Math.max(0,e.hp-1);F.st="turn";F.tt=0;F.fall=true;}return d;}
@@ -81,9 +83,9 @@ export function finale(A){const g=()=>A.G;let F=null,e=null,SG=null;const wom=()
   goal(){return!F||F.st==="won"?"Victory":F.st==="turn"&&F.act==="die"?"Victory":"Defeat "+PH[F.ph].n;},
   take,
   // a prayer attack lands
-  impact(q,ok){const G=g();if(q.f.h)A.fx(q.f.h,G.x,G.z,1);if(ok){const dt=G.time-G.prayAt;G.stat.flicks++;if(dt<=G.s.win){G.stat.perfect++;G.spec=Math.min(100,G.spec+20);G.txt.push({x:G.x,y:G.y+2,z:G.z,w:"Perfect flick!",t:0,big:1});A.fx("fxVenge",G.x,G.z,1);sfx("block",1);}else{G.txt.push({x:G.x,y:G.y+1.7,z:G.z,w:"Blocked",t:0});sfx("block",.9);}return;}G.stat.miss++;if(hit("pray")&&!G.over)talk("wrong",2);},
-  step(dt){const G=g();if(!F)return;const W=A.W;// nothing you own can heal you in here
-   if(!G.over)G.hp=F.hp=Math.min(G.hp,F.hp);F.mercy-=dt;F.vx=lerp(F.vx,(G.x-(F.px??G.x))/dt,Math.min(1,dt*7));F.vz=lerp(F.vz,(G.z-(F.pz??G.z))/dt,Math.min(1,dt*7));const d=Math.hypot(G.x-CX,G.z-CZ);if(d>RAD-.4){G.x=CX+(G.x-CX)/d*(RAD-.4);G.z=CZ+(G.z-CZ)/d*(RAD-.4);}F.px=G.x;F.pz=G.z;
+  impact(q,ok){const G=g();if(q.f.h)A.fx(q.f.h,G.x,G.z,1);if(ok){const dt=G.time-G.prayAt;G.stat.flicks++;G.hp=Math.min(G.s.maxhp,G.hp+(G.s.block||0)+(dt<=G.s.win?G.s.maxhp*.06:0));if(dt<=G.s.win){G.stat.perfect++;G.spec=Math.min(100,G.spec+20);G.txt.push({x:G.x,y:G.y+2,z:G.z,w:"Perfect flick!",t:0,big:1});A.fx("fxVenge",G.x,G.z,1);sfx("block",1);}else{G.txt.push({x:G.x,y:G.y+1.7,z:G.z,w:"Blocked",t:0});sfx("block",.9);}return;}G.stat.miss++;if(hit("pray")&&!G.over)talk("wrong",2);},
+  step(dt){const G=g();if(!F)return;const W=A.W;
+   if(!G.over)G.hp=F.hp=Math.min(G.s.maxhp,G.hp>F.hp?F.hp+(G.hp-F.hp)*HEAL[set.diff]:G.hp);F.mercy-=dt;F.vx=lerp(F.vx,(G.x-(F.px??G.x))/dt,Math.min(1,dt*7));F.vz=lerp(F.vz,(G.z-(F.pz??G.z))/dt,Math.min(1,dt*7));const d=Math.hypot(G.x-CX,G.z-CZ);if(d>RAD-.4){G.x=CX+(G.x-CX)/d*(RAD-.4);G.z=CZ+(G.z-CZ)/d*(RAD-.4);}F.px=G.x;F.pz=G.z;
    e.fr=e.slow=e.expo=e.weak=0;e.stn=0;e.kx=e.kz=0;e.hf-=dt;const p=P(),k=Math.min(1,dt*1.2);FOG.c.r=lerp(FOG.c.r,p.fog[0],k);FOG.c.g=lerp(FOG.c.g,p.fog[1],k);FOG.c.b=lerp(FOG.c.b,p.fog[2],k);const c=W.u.tint.value;c.setRGB(lerp(c.r,p.tint[0],k),lerp(c.g,p.tint[1],k),lerp(c.b,p.tint[2],k),T.LinearSRGBColorSpace);if(F.ph>1&&W.sink<12)W.sink+=dt*(1+W.sink*1.5);
    // he looks at you, and stands still between two spells
    if(!G.won&&F.act!=="die"||F.st==="fight")e.yaw+=angd(aim(),e.yaw)*Math.min(1,dt*8);e.ct+=dt*(e.rate||1);if(!e.hold&&e.clip!=="human_staffready"&&e.ct>=wom().dur(e.clip))pose("human_staffready");
