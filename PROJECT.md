@@ -109,3 +109,7 @@ Random event lines are recordings: change a line in game.js or data.js, then als
 - Menu button "Test Nex" runs `testFinal(0,false,"nex")`: best gear, straight to her, nothing is saved (`G.carry.test`).
 - `__g.NX.force(e,phase,trick)` starts one trick for a test or a picture.
 - Mod Ash holds a red travel mug (`mug()` and `reach()` in `ash.js`).
+
+## Collision
+- `python3 scripts/collide.py godwars [picture.png]` compares the model of a stage with what blocks you, and writes round blocks into `trunks` and shrunk or freed tiles into `part` of `game/assets/<stage>.json`. It can be run again; it replaces its own blocks. So far only the God Wars Dungeon has had it. For another stage add its start and its bridges and doorways to `START` and `LEAVE`.
+- `World.tall` holds the blocks higher than 1.1: they stop arrows and spells. Settings > hit boxes shows the round blocks.

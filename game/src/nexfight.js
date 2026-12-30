@@ -14,7 +14,7 @@ const SAY={start:"Four generals dead. Thank you for opening my door.",smoke:"Bre
 export const LINES=Object.values(SAY);
 export function nexFight(A){const g=()=>A.G;let SG=null;const col=new T.Color();
  const talk=(e,k,d=3)=>{A.say(e,SAY[k],d);speak("nex",SAY[k]);},ph=e=>e.ph||0,quick=e=>ph(e)===4?.88:1;
- const open=(x,z)=>{const i=A.W.at(x,z);return i>=0&&!A.W.solid(i);};
+ const open=(x,z)=>{const i=A.W.at(x,z);return i>=0&&(!A.W.solid(i)||A.W.part.has(i));};
  const mark=(e,x,z,r,w,m,k=1,o={})=>{if(!open(x,z))return null;const q={x,z,r,t:0,w,m,dmg:e.d.dmg*k,e,...o};g().slams.push(q);return q;};
  const face=(e,a,dt,k=9)=>{e.yaw+=angd(a,e.yaw)*Math.min(1,dt*k);},play=(e,c,rate,dt)=>{A.clip(e,c);e.ct+=dt*rate;};
  const ready=e=>!e.act&&!e.queue&&!(e.shield>0)&&!g().flicks.some(q=>q.e===e);
