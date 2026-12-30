@@ -1,9 +1,11 @@
 // Background music: files next to the page in music/. Two versions per mood take turns; moods fade into each other.
 import {set,save} from "./core.js";import LINES from "./voices.json";
-const TRACKS={village:["music/village-1.mp3","music/village-2.mp3"],drive:["music/drive-1.mp3","music/drive-2.mp3"],kiln:["music/kiln-1.mp3"]};
+const TRACKS={village:["music/village-1.mp3","music/village-2.mp3"],drive:["music/drive-1.mp3","music/drive-2.mp3"],kiln:["music/kiln-1.mp3"],boss:["music/boss-1.mp3"],final:["music/final-1.mp3"]};
+// a boss with a song of its own: its key in BOSS, then a name from TRACKS
+export const BOSS_SONG={};
 const FADE=2.2,LINGER=5;// seconds to fade, and seconds in a new place before the mood changes
-const at={village:Math.random()*2|0,drive:Math.random()*2|0,kiln:0},el={};let now=null,want=null,wt=0,woke=false,duck=1;
-function audio(k){if(el[k])return el[k];const a=el[k]=new Audio();a.preload="auto";a.lvl=0;a.src=TRACKS[k][at[k]];a.addEventListener("ended",()=>{at[k]=(at[k]+1)%TRACKS[k].length;a.src=TRACKS[k][at[k]];if(now===k&&on())go(a);});a.addEventListener("error",()=>{a.bad=(a.bad??0)+1;if(a.bad<4)setTimeout(()=>a.load(),8000);});return a;}
+const at={village:Math.random()*2|0,drive:Math.random()*2|0,kiln:0,boss:0,final:0},el={};let now=null,want=null,wt=0,woke=false,duck=1;
+function audio(k){if(el[k])return el[k];const a=el[k]=new Audio();a.preload="auto";a.lvl=0;a.src=TRACKS[k][at[k]];a.addEventListener("ended",()=>{a.lvl=TRACKS[k].length>1?a.lvl:1;at[k]=(at[k]+1)%TRACKS[k].length;a.src=TRACKS[k][at[k]];if(now===k&&on())go(a);});a.addEventListener("error",()=>{a.bad=(a.bad??0)+1;if(a.bad<4)setTimeout(()=>a.load(),8000);});return a;}
 const on=()=>woke&&!document.hidden&&!set.mute&&set.music>0&&set.vol>0,go=a=>{if(a.error||a.wait)return;a.wait=true;a.play().catch(()=>{}).finally(()=>{a.wait=false;});};
 // browsers only allow sound after a click or key
 for(const t of ["pointerdown","keydown"])addEventListener(t,()=>{woke=true;},true);

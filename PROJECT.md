@@ -56,7 +56,7 @@ Nineteen abilities next to the original spells, each with one power-up (texts in
 the owner asked to make the new ones better instead of weakening Fire Wave (2026-12-30). `POW` in abil.js is the extra damage at level 5. Measured at max against a crowd: 590-770 per second for the area ones, Fire Wave 840; harpoon, dash, pickpocket and thralls 160-360 because they do something else too.
 
 ## Music and voices
-`music/` and `voices/` are files next to the page (the page itself is near its 15.9 MiB limit); publish them with it. `game/src/music.js` picks the mood: village (menu, towns, ports), kiln (Fight Cave), drive (everything else), two versions take turns. Music files come from the owner, re-encoded to 128 kbps at even loudness without their tags.
+`music/` and `voices/` are files next to the page (the page itself is near its 15.9 MiB limit); publish them with it. `game/src/music.js` picks the mood: village (menu, towns, ports), kiln (Fight Cave), boss (any real boss; `BOSS_SONG` in music.js gives one its own track), final (the final boss), drive (everything else), two versions take turns. Music files come from the owner, re-encoded to 128 kbps at even loudness without their tags.
 Random event lines are recordings: change a line in game.js or data.js, then also in `scripts/voices.py` and run that (Kokoro, Apache 2.0). Settings: `vol`, `music`, `sfx`, `voice`, `mute`; N mutes everything.
 
 ## Difficulty, loot and bosses
@@ -71,3 +71,6 @@ Random event lines are recordings: change a line in game.js or data.js, then als
 
 ## Ability pictures
 - `scripts/abicons.js` draws them from small 3D shapes; `python3 scripts/build_abicons.py <chrome>` writes `game/assets/abicons.json`.
+
+## Moving a save
+`transfer.js`: Settings > Save. The code is `OSS1.<checksum>.<base64 of all osrs-game-* keys>`. Loading only works from the menu, checks the code, asks first and then reloads the page.
