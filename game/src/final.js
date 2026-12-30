@@ -1,5 +1,5 @@
 // The final boss: the Wise Old Man. No healing, no checkpoints, and he does not stay dead the first time. Or the second.
-import {T,$,U,FOG,scene,cam,models,set,diff,sfx,jingle,clamp,lerp,rnd,pick,angd} from "./core.js";import {Figure} from "./player.js";import {MID,RAD} from "./arena.js";import {speak,again} from "./music.js";
+import {T,$,U,FOG,scene,cam,models,set,diff,sfx,jingle,clamp,lerp,rnd,pick,angd} from "./core.js";import {Figure} from "./player.js";import {MID,RAD} from "./arena.js";import {speak,again} from "./music.js";import {Sh} from "./look.js";import {still} from "./player.js";
 const CX=MID,CZ=-MID,TAU=Math.PI*2;
 // share of your health a mistake costs on Medium. Easy takes .7 of it, Master 1.3
 const COST={pray:.8,zone:.55,line:.6,wave:.5,bullet:.4,safe:1.2},HARD=[.7,1,1.3];
@@ -11,13 +11,20 @@ export const PH=[
  {n:"Dionysius, Life of the Party",hp:26000,min:60,pray:3.5,k:.68,sp:1.42,look:"party",em:0x50a8ff,tint:[.78,.82,1.12],fog:[.03,.03,.10]}];
 const SAY={start:"You took your time.",p1:"Not bad. That was my warm-up.",die0:"You... win...",up:"Dead? I learned that trick in a coffin.",p2:"Zamorak owes me a favour.",die1:"Well fought, adventurer.",stop:"Stop the credits.",hat:"I robbed a bank for this hat.",party:"Now we party.",end:"Keep the hat. You earned it.",kill:"Back to Lumbridge with you.",slow:"Too slow!",wrong:"Wrong prayer!",sit:"Sit down, youngster."};
 export const LINES=Object.values(SAY);
+// the three attacks that need a prayer. Each has its own pose, tune, colour on his robe, and a big sign over his head: a sword, a bow or a flame
+const CAST={melee:{clip:"human_zamorakspear_slash",c:[1,.42,.08],tune:[[196,.09],[147,.16]]},missiles:{clip:"human_bow",c:[.25,1,.2],tune:[[523,.07],[784,.07],[1047,.12]]},magic:{clip:"human_castteleport",c:[.25,.5,1],tune:[[1568,.05],[1319,.05],[1568,.05],[1319,.12]]}};
+const LEAST=1.1,AFTER=.85;// seconds you always get to read a cast, and what is left after he changes his mind
+function signs(){const m=still(),R={},O=[1,.42,.08],L=[1,.78,.42],G=[.25,.9,.2],W=[.93,.95,.9],B=[.2,.42,1],C=[.62,.85,1],D=[.1,.09,.08],mk=(k,f)=>{const s=new Sh();f(s);const g=new T.Group();g.add(new T.Mesh(s.geo(0),m));g.children[0].frustumCulled=false;g.visible=false;scene.add(g);R[k]=g;};
+ mk("melee",s=>{for(const [d,z,b,c] of [[.07,-.05,D,D],[0,0,O,L]]){s.box(0,.2,z,.2+d,.86+d,.05,b).box(0,.68,z,.142+d,.142+d,.05,b,0,0,.785).box(0,-.27,z,.6+d,.12+d,.07,c).box(0,-.47,z,.11+d,.34+d,.06,c);}s.box(0,.2,.03,.05,.8,.02,W);});
+ mk("missiles",s=>{for(const [d,z,b,c] of [[.07,-.05,D,D],[0,0,G,W]]){for(let i=-4;i<=4;i++){const a=i*.29;s.box(Math.cos(a)*.62-.28,Math.sin(a)*.62,z,.11+d,.21+d,.06,b,0,0,a);}s.box(-.03,0,z,1.02+d,.07+d,.05,c).box(.52,0,z,.2+d,.2+d,.05,c,0,0,.785);if(!d)s.box(-.02,0,z,.025,1.12,.03,c);}});
+ mk("magic",s=>{for(const [d,z,b,c] of [[.07,-.12,D,D],[0,0,B,C]]){s.ball(0,-.16,z,.4+d,.4+d,.1,b).cone(0,.36,z,.0,.31+d,.72+d,b).cone(-.27,.17,z,.0,.15+d,.5+d,b,0,.25).cone(.27,.17,z,.0,.15+d,.5+d,b,0,-.25);if(!d)s.ball(0,-.2,.1,.22,.24,.1,c).cone(0,.08,.2,0,.13,.36,c);}});return R;}
 const CINE=17,FAKE=6.2,ROLL=13.5;
 const CREDITS=[["Old School Survivors",1],["",0],["Final boss",2],["The Wise Old Man",0],["Defeated by",2],["You",0],["Times he said ow",2],["None",0],["Banks robbed",2],["One",0],["Healing received",2],["None. Sorry.",0],["Cabbages harmed",2],["None",0],["Special thanks",2],["Bob the cat",0],["Party hat",2],["",0]];
-export function finale(A){const g=()=>A.G;let F=null,e=null;const wom=()=>models.wom;
+export function finale(A){const g=()=>A.G;let F=null,e=null,SG=null;const wom=()=>models.wom;
  const talk=(k,d=3)=>{e.say=SAY[k];e.sayU=g().time+d;speak("wom",SAY[k]);},mult=()=>HARD[set.diff],P=()=>PH[F.ph];
  const at=(s,f)=>F.q.push({t:F.t+s,f});
  const pose=(c,rate=1,hold=false)=>{e.clip=c;e.ct=0;e.rate=rate;e.hold=hold;};
- const cast=(c="human_castwave_staff",d=.8)=>pose(c,wom().dur(c)/d);
+ const cast=(c="human_castwave_staff",d=.8)=>g().flicks.length||pose(c,wom().dur(c)/d);
  const free=(x,z)=>{const d=Math.hypot(x-CX,z-CZ),m=RAD-1;return d>m?[CX+(x-CX)/d*m,CZ+(z-CZ)/d*m]:[x,z];};
  // where you will be in a moment
  const ahead=s=>free(g().x+F.vx*s,g().z+F.vz*s);
@@ -27,8 +34,11 @@ export function finale(A){const g=()=>A.G;let F=null,e=null;const wom=()=>models
  const line=(x,z,a,hw,w,live=.35,o={})=>{const i=F.L.findIndex(q=>!q),l={x,z,a,hw,w,live,t:0,from:-RAD*2,...o};if(i<0){if(F.L.length<14)F.L.push(l);}else F.L[i]=l;};
  const wave=(sp=8.5)=>{const i=F.R.findIndex(q=>!q),o={x:e.x,z:e.z,r:.9,sp,d:.4};if(i<0){if(F.R.length<6)F.R.push(o);}else F.R[i]=o;sfx("bSlam",.8);cast("toa_sot_cast_b",.55);A.fx("fxBandosH",e.x,e.z,1);};
  const bullet=(a,sp,x=e.x,z=e.z,m=F.ph===2?"fxFireP":F.ph===1?"coins":"fxLight",hold=0)=>{const o=hold?.9:.3;F.B.push({x:x+Math.sin(a)*o,z:z+Math.cos(a)*o,a,sp,t:0,m,hold});};
- const safe=(n,w)=>{const L=[],G=g();for(let i=0;i<n;i++){for(let k=0;k<30;k++){const a=rnd(TAU),d=i?rnd(5,11):rnd(3.5,Math.min(9,w*4)),[x,z]=free(G.x+Math.sin(a)*d,G.z+Math.cos(a)*d);if(L.every(q=>Math.hypot(q.x-x,q.z-z)>5)&&Math.hypot(x-e.x,z-e.z)>1){L.push({x,z,r:2.1});break;}}}F.S={L,w,t:0};cast("zaros_vertical_casting",w);sfx("prayMagic",.7,.6);};
+ const safe=(n,w)=>{const L=[],G=g();for(let i=0;i<n;i++){for(let k=0;k<30;k++){const a=rnd(TAU),d=i?rnd(5,11):rnd(3.5,Math.min(9,w*4)),[x,z]=free(G.x+Math.sin(a)*d,G.z+Math.cos(a)*d);if(L.every(q=>Math.hypot(q.x-x,q.z-z)>5)&&Math.hypot(x-e.x,z-e.z)>1){L.push({x,z,r:2.1});break;}}}F.S={L,w,t:0};cast("zaros_vertical_casting",w);sfx("bDie",.6,1.6);};
  const go=(x,z)=>{[x,z]=free(x,z);A.fx("fxIceP",e.x,e.z);e.x=x;e.z=z;A.fx("fxIceP",x,z);sfx("tele",.45,1.3);};
+ // from the first moment of the cast to the hit: pose, tune and sign
+ const tell=q=>{const c=CAST[q.style];pose(c.clip,wom().dur(c.clip)/Math.max(.3,q.w-q.t));if(set.cues!==0)jingle(c.tune,.2);};
+ const sign=()=>{const G=g(),q=F.st==="fight"&&!G.over&&!G.won&&!(diff().icon&&set.cues!==1)?G.flicks.find(q=>!q.done):null;SG??=signs();for(const k in SG)SG[k].visible=!!q&&k===q.style;if(!q)return;const o=SG[q.style],k=clamp(q.t/q.w,0,1),s=(1.15+.6*k)*(1+.35*Math.max(0,1-q.t*7));o.position.set(e.x,3.6+.08*Math.sin(G.time*9),e.z);o.quaternion.copy(cam.quaternion);o.scale.setScalar(s*Math.max(1,cam.position.distanceTo(o.position)/11));};
  const near=(a=4,b=6)=>{const G=g(),q=Math.atan2(CX-G.x,CZ-G.z)+rnd(-.9,.9),d=rnd(a,b);go(G.x+Math.sin(q)*d,G.z+Math.cos(q)*d);};
  const aim=()=>Math.atan2(g().x-e.x,g().z-e.z);
  // ---------- patterns: each returns how many seconds it takes. s is the speed of the phase
@@ -40,10 +50,10 @@ export function finale(A){const g=()=>A.G;let F=null,e=null;const wom=()=>models
   spiral(s){go(CX,CZ);const T_=4.4,n=Math.round(T_*8),arms=F.ph>2?4:3,o=rnd(TAU),d=Math.random()<.5?1:-1;at(.7,()=>cast("nightmare_staff_special",T_));for(let i=0;i<n;i++)at(.7+i*T_/n,()=>{for(let k=0;k<arms;k++)bullet(o+k*TAU/arms+d*i*.21,4.6+.5*F.ph);if(i%4===0)sfx("coins",.25);});return T_+1.4;},
   burst(s){const n=3;for(let i=0;i<n;i++)at(.35+i*.95/s,()=>{const k=14+F.ph*2,o=aim()+(i%2?Math.PI/k:0);for(let j=0;j<k;j++)bullet(o+j*TAU/k,5.6+.5*F.ph,e.x,e.z,undefined,.4);cast("human_castwave_staff",.6);sfx("fireCast",.5,1.3);});return n*.95/s+.9;},
   comb(s){const a=rnd(TAU),n=F.ph>2?3:2;for(let i=0;i<n;i++)at(i*1.15/s,()=>{const sx=Math.cos(a),sz=-Math.sin(a),o=i%2?2.25:0;for(let j=-3;j<=3;j++){const q=j*4.5+o;if(Math.abs(q)<RAD)line(CX+sx*q,CZ+sz*q,a,1.12,1.1/Math.sqrt(s),.3);}cast("human_caststrike_staff",.9);sfx("fireCast",.6,.7);});return n*1.15/s+.7;},
-  beams(s){go(CX,CZ);const n=F.ph>2?3:2,w=1.1,T_=5+F.ph*.5,o=aim()+Math.PI/n,d=Math.random()<.5?1:-1;for(let i=0;i<n;i++)line(CX,CZ,o+i*TAU/n,.5,w,T_,{from:.6,rot:d*(.52+.06*F.ph)});cast("nightmare_staff_special",T_+w);for(let i=1;i<T_-1;i+=F.ph>2?1.7:2.4)at(w+i,()=>{wave(8);pose("nightmare_staff_special",.4);});return T_+w+.4;},
+  beams(s){go(CX,CZ);const n=F.ph>2?3:2,w=1.1,T_=5+F.ph*.5,o=aim()+Math.PI/n,d=Math.random()<.5?1:-1;for(let i=0;i<n;i++)line(CX,CZ,o+i*TAU/n,.5,w,T_,{from:.6,rot:d*(.52+.06*F.ph)});cast("nightmare_staff_special",T_+w);for(let i=1;i<T_-1;i+=F.ph>2?1.7:2.4)at(w+i,()=>{wave(8);g().flicks.length||pose("nightmare_staff_special",.4);});return T_+w+.4;},
   safe(s){const w=2.35/Math.sqrt(s);safe(F.ph>2?2:3,w);if(F.ph>2)at(w*.4,()=>{for(let k=0;k<10;k++)bullet(aim()+.31+k*TAU/10,5);});return w+.7;},
   half(s){const n=3;for(let i=0;i<n;i++)at(i*1.5/s,()=>{const G=g(),w=1.45/Math.sqrt(s),h=RAD/2;let q=0;// half the vault, but never more than you can run out of
-   for(let k=0;k<60;k++){q=rnd(TAU);const d=(G.x-CX)*Math.cos(q)-(G.z-CZ)*Math.sin(q);if(d>.6&&d<G.s.speed*w*.62)break;}line(CX+Math.cos(q)*h,CZ-Math.sin(q)*h,q,h+.2,w,.3);cast("zaros_vertical_casting",1.1);sfx("prayMissiles",.6,.6);});return n*1.5/s+.6;},
+   for(let k=0;k<60;k++){q=rnd(TAU);const d=(G.x-CX)*Math.cos(q)-(G.z-CZ)*Math.sin(q);if(d>.6&&d<G.s.speed*w*.62)break;}line(CX+Math.cos(q)*h,CZ-Math.sin(q)*h,q,h+.2,w,.3);cast("zaros_vertical_casting",1.1);sfx("door",.8,.6);});return n*1.5/s+.6;},
   chase(s){const n=5+F.ph;for(let i=0;i<n;i++)at(i*.62/s,()=>{near(4.5,7);const a=aim();line(e.x,e.z,a,.7,.62,.22,{from:0});cast("human_caststrike_staff",.6);});return n*.62/s+.9;}};
  const LIST=[["steps","waves","fan","rain","burst"],["chase","spiral","fan","comb","burst","steps","half"],["safe","beams","rain","burst","comb","chase","waves"],["beams","safe","spiral","comb","chase","half","burst","steps","fan"]];
  function next(){const L=LIST[F.ph].filter(k=>!F.past.includes(k)),k=F.first??pick(L);F.first=null;F.past.push(k);if(F.past.length>(F.ph?3:2))F.past.shift();if(Math.hypot(e.x-g().x,e.z-g().z)>9&&!["spiral","beams"].includes(k))near();const s=P().sp*(e.hp<e.max*.35?1.1:1);F.pt=PAT[k](s)+[.9,.6,.4,.15][F.ph];F.pat=k;
@@ -63,7 +73,7 @@ export function finale(A){const g=()=>A.G;let F=null,e=null;const wom=()=>models
   begin(o={}){const G=g();O.end();F={ph:0,t:0,q:[],Z:[],L:[],R:[],B:[],S:null,past:[],hits:[],st:"intro",tt:0,vx:0,vz:0,mercy:0,hp:G.s.maxhp,bud:0,god:!!o.god,test:!!o.test,o};G.x=CX;G.z=CZ+8;G.yaw=0;G.pitch=.36;G.y=0;G.hp=G.s.maxhp;G.bossUp=null;
    e={k:"wiseman",d:A.BOSS.wiseman,boss:true,m:"wom",x:CX,z:CZ,y:0,yaw:0,hp:PH[0].hp,max:PH[0].hp,sp:0,r:.55,top:1.75,clip:"human_staffready",ct:0,pf:0,pw:0,atk:0,cd:0,fr:0,slow:0,weak:0,hf:0,kx:0,kz:0,sc:1.25,fl:9,rate:1,hurt:0};e.d.n=PH[0].n;G.E=[e];G.bossUp=e;F.G=G;const W=A.W;W.sink=0;W.paper.visible=false;W.u.dark.value=0;W.u.spot.value.w=0;W.u.tint.value.setRGB(...PH[0].tint,T.LinearSRGBColorSpace);W.u.em.value.setHex(PH[0].em,T.LinearSRGBColorSpace);FOG.c.setRGB(...PH[0].fog,T.LinearSRGBColorSpace);FOG.n.value=26;FOG.f.value=80;U.light.value=1;wom().set("old");wom().loose.visible=false;again("final");
    if(o.phase){W.sink=o.phase>1?12:0;phase(o.phase);}else talk("start",3);},
-  end(){F=null;e=null;if(models.wom)models.wom.loose.visible=false;O.dom(false);$("#view").style.filter="";},
+  end(){F=null;e=null;for(const k in SG)SG[k].visible=false;if(models.wom)models.wom.loose.visible=false;O.dom(false);$("#view").style.filter="";},
   // false: the game runs on. true: a scene plays, you have no control
   busy(){return!!F&&F.G===g()&&(F.st==="cine"||F.st==="roll"||F.st==="dark");},
   mood(){if(!F)return"final";return F.st==="fakeend"||F.st==="roll"||F.act==="die"&&F.st==="turn"?"village":F.st==="cine"&&F.ct<HATON||F.st==="dark"?null:"final";},
@@ -82,15 +92,15 @@ export function finale(A){const g=()=>A.G;let F=null,e=null;const wom=()=>models
    if(F.st!=="fight"||G.over||G.won)return;
    F.t+=dt;F.bud=Math.min(F.bud+e.max/p.min*dt,e.max/p.min*1.2);for(const q of F.q)if(q.t<=F.t){q.done=true;q.f();}F.q=F.q.filter(q=>!q.done);F.pt-=dt;if(F.pt<=0)next();
    // prayer attacks run on a clock of their own, never less than three seconds apart
-   F.fl-=dt;if(F.fl<=0&&!G.flicks.length){const f={style:pick(["melee","missiles","magic"]),clip:"human_castwave_staff",k:p.k,h:"fxStrike"};f.p={melee:"fxKril",missiles:"arrow",magic:"fxFireP"}[f.style];f.h={melee:"fxBandosH",missiles:undefined,magic:"fxFireH"}[f.style];if(A.flickOk(f)){F.fl=p.pray*rnd(.9,1.15);A.flick(e,f);e.act=null;const q=G.flicks.at(-1);if(F.ph===3&&set.diff>0&&Math.random()<.3)q.feint=pick(["melee","missiles","magic"].filter(s=>s!==q.style));}}
-   for(const q of G.flicks)if(q.feint&&q.t>q.w*.4){q.style=q.feint;q.feint=null;q.f={...q.f,p:{melee:"fxKril",missiles:"arrow",magic:"fxFireP"}[q.style]};sfx("prayOff",1,1.4);}
+   F.fl-=dt;if(F.fl<=0&&!G.flicks.length){const s=pick(["melee","missiles","magic"]),f={style:s,clip:CAST[s].clip,k:Math.max(p.k,LEAST/diff().wind),h:"fxStrike"};f.p={melee:"fxKril",missiles:"arrow",magic:"fxFireP"}[f.style];f.h={melee:"fxBandosH",missiles:undefined,magic:"fxFireH"}[f.style];if(A.flickOk(f)){F.fl=p.pray*rnd(.9,1.15);A.flick(e,f);e.act=null;const q=G.flicks.at(-1);tell(q);if(F.ph===3&&set.diff>0&&Math.random()<.3)q.feint=pick(["melee","missiles","magic"].filter(s=>s!==q.style));}}
+   for(const q of G.flicks)if(q.feint&&q.t>q.w*.4){const w=Math.max(q.w,q.t+AFTER);G.flickAt+=w-q.w;q.w=w;q.style=q.feint;q.feint=null;q.f={...q.f,p:{melee:"fxKril",missiles:"arrow",magic:"fxFireP"}[q.style]};A.fx("fxIceP",e.x,e.z);tell(q);}
    const air=G.y>.42;
    for(let i=0;i<F.Z.length;i++){const z=F.Z[i];if(!z)continue;z.t+=dt;if(z.t>=z.w){F.Z[i]=null;A.fx(z.m,z.x,z.z,z.r/1.9);sfx("fireHit",.35);if(Math.hypot(G.x-z.x,G.z-z.z)<z.r)hit("zone");}}
    for(let i=0;i<F.L.length;i++){const l=F.L[i];if(!l)continue;const was=l.t<l.w;l.t+=dt;if(l.t>=l.w){if(was){sfx("fireHit",.8,.7);G.shake=Math.min(1,G.shake+.15);}if(l.rot)l.a+=l.rot*dt*clamp((l.t-l.w)*1.5,0,1);const x=G.x-l.x,z=G.z-l.z,y=x*Math.sin(l.a)+z*Math.cos(l.a),o=Math.abs(x*Math.cos(l.a)-z*Math.sin(l.a));if(y>l.from&&o<l.hw+.12)hit("line");if(l.t>=l.w+l.live)F.L[i]=null;}}
    for(let i=0;i<F.R.length;i++){const r=F.R[i];if(!r)continue;if(r.d>0){r.d-=dt;continue;}r.r+=r.sp*dt;if(!air&&Math.abs(Math.hypot(G.x-r.x,G.z-r.z)-r.r)<.42)hit("wave");if(r.r>RAD*2)F.R[i]=null;}
    for(const b of F.B){if(b.hold>0){b.hold-=dt;continue;}b.t+=dt;b.x+=Math.sin(b.a)*b.sp*dt;b.z+=Math.cos(b.a)*b.sp*dt;if(Math.hypot(b.x-G.x,b.z-G.z)<.5&&G.y<1.1){b.t=99;hit("bullet");}if(Math.hypot(b.x-CX,b.z-CZ)>RAD+.5)b.t=99;}F.B=F.B.filter(b=>b.t<20);
    if(F.S){F.S.t+=dt;if(F.S.t>=F.S.w){const s=F.S;F.S=null;sfx("cannon",1);sfx("bDie",.5,1.5);G.shake=.9;for(let i=0;i<10;i++){const a=i*2.4,d=3+i;A.fx("fxFireH",CX+Math.sin(a)*d,CZ+Math.cos(a)*d,1.5);}if(!s.L.some(q=>Math.hypot(G.x-q.x,G.z-q.z)<q.r+.1)){F.mercy=0;hit("safe");}}}},
-  draw(dt){if(!F)return;const G=g();A.W.show(F,dt);for(const b of F.B)models[b.m].draw({x:b.x,y:b.m==="coins"?.65:.45,z:b.z,yaw:b.m==="coins"?G.time*6:b.a,scale:b.m==="coins"?1.1:1,clip:b.m==="coins"?"idle":"play",t:b.t,loop:true});for(const b of F.B)A.spot(b.x,b.z,.34);
+  draw(dt){if(!F)return;const G=g();A.W.show(F,dt);sign();for(const b of F.B)models[b.m].draw({x:b.x,y:b.m==="coins"?.65:.45,z:b.z,yaw:b.m==="coins"?G.time*6:b.a,scale:b.m==="coins"?1.1:1,clip:b.m==="coins"?"idle":"play",t:b.t,loop:true});for(const b of F.B)A.spot(b.x,b.z,.34);
    if(F.ph===2&&F.st==="fight")models.kril.draw({x:CX,y:-5.5,z:CZ-RAD-9,yaw:0,scale:3.2,clip:F.pat==="safe"||F.pat==="beams"?"godwars_zamorak_magic_attack":"idle",t:G.time,loop:true,fl:[.5,.05,.02,.45]});},
   // ---------- the fake victory screen. It is the real one, until he gets up
   fake(dt){F.ct=(F.ct??0)+dt;const t=F.ct,up=t>FAKE-2.6;if(up&&!F.up){F.up=true;F.st="fakeend";speak("wom",SAY.up);sfx("bDie",.7,1.3);const d=$("#end");d.classList.add("glitch");$("#endt").textContent="Sit?";$("#ends").textContent=SAY.up;$("#endstats").innerHTML="";}
@@ -118,7 +128,7 @@ export function finale(A){const g=()=>A.G;let F=null,e=null;const wom=()=>models
    const im=t>=HATON&&t<HATON+.34,ph=Math.floor((t-HATON)/.085);$("#view").style.filter=im?(ph%2?"invert(1) grayscale(1) contrast(4)":"grayscale(1) contrast(4)"):"";
    if(t>HATON){W.u.dark.value=Math.max(0,1-(t-HATON)*1.2);W.u.spot.value.w=W.u.dark.value;fl=[.35,.65,1,Math.max(0,.75-(t-HATON)*.6)];}
    e.clip=clip;e.ct=ct;e.hold=true;e.yaw=0;F.fl_=fl;U.light.value=t<HATON?.82:1;for(const f of G.fx)f.t+=dt;G.fx=G.fx.filter(f=>f.t<f.d);G.shake=Math.max(0,G.shake-dt*1.8);G.time+=dt;},
-  flash(){return F?.st==="cine"?F.fl_:null;},
+  flash(){if(F?.st==="cine")return F.fl_;const q=F?.st==="fight"&&g().flicks[0];return q?[...CAST[q.style].c,.45+.2*Math.sin(g().time*18)]:null;},
   // the camera of the scene: a list of shots
   shoot(){if(F?.st!=="cine")return false;const t=F.ct,s=g().shake*.12*set.shake/60,h=1.42*e.sc,sm=(a,b)=>{const k=clamp((t-a)/(b-a),0,1);return k*k*(3-2*k);};let p,l,f=45,r=0;
    if(t<4.4){const k=sm(0,4.4);p=[CX+2.8-1.2*k,.32,CZ+1.9];l=[CX-.1,.25,CZ-.4];f=40;}
