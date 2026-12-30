@@ -12,6 +12,8 @@ const PHASE=[
  {k:"zaros",n:"Zaros",sub:"Everything at once",every:4.6,flicks:[F("magic","fxKril"),F("melee"),F("missiles","fxKreeR")],do:["dash","traps","prison","fan","siphon"],gap:2.2,fog:[.20,.13,.27],near:24,far:66,light:.95}];
 const SAY={start:"Four generals dead. Thank you for opening my door.",smoke:"Breathe in.",shadow:"Now find me.",blood:"Yours will do.",ice:"Hold still.",zaros:"Enough games.",run:"Come closer.",beast:"Feed me.",last:"Then we go together.",kill:"Put this one with the others."};
 export const LINES=Object.values(SAY);
+// the sword, bow or flame over a boss: always on Master, and on the other levels when the icons are off
+export const signer=A=>{const S=signs();return{show(e){const G=A.G,q=e&&!G.over&&!G.won&&!(diff().icon&&set.cues!==1)?G.flicks.find(q=>q.e===e&&!q.done):null;for(const k in S)S[k].visible=!!q&&k===q.style;if(!q)return;const o=S[q.style],k=clamp(q.t/q.w,0,1);o.position.set(e.x,e.y+e.top*e.sc+.95+.08*Math.sin(G.time*9),e.z);o.quaternion.copy(cam.quaternion);o.scale.setScalar((1.05+.5*k)*(1+.35*Math.max(0,1-q.t*7))*Math.max(1,cam.position.distanceTo(o.position)/11));}};};
 export function nexFight(A){const g=()=>A.G;let SG=null;const col=new T.Color();
  const talk=(e,k,d=3)=>{A.say(e,SAY[k],d);speak("nex",SAY[k]);},ph=e=>e.ph||0,quick=e=>ph(e)===4?.88:1;
  const open=(x,z)=>{const i=A.W.at(x,z);return i>=0&&(!A.W.solid(i)||A.W.part.has(i));};
@@ -61,10 +63,9 @@ export function nexFight(A){const g=()=>A.G;let SG=null;const col=new T.Color();
   // for tests: one trick, or a phase, right now
   force(e,i,k){if(ph(e)!==i){wipe(e);enter(e,i);}e.shield=0;e.go=null;const G=g();return k?DO[k](e,Math.atan2(G.x-e.x,G.z-e.z)):0;},
   gloat(e){if(e?.d.nex)talk(e,"kill",4);},
-  draw(){const G=g(),e=G.E.find(e=>e.d.nex&&!e.dead),q=e&&!G.over&&!G.won&&!(diff().icon&&set.cues!==1)?G.flicks.find(q=>q.e===e&&!q.done):null;if(e)SG??=signs();for(const k in SG)SG[k].visible=!!q&&k===q.style;
-   if(q){const o=SG[q.style],k=clamp(q.t/q.w,0,1);o.position.set(e.x,e.y+e.top*e.sc+.95+.08*Math.sin(G.time*9),e.z);o.quaternion.copy(cam.quaternion);o.scale.setScalar((1.05+.5*k)*(1+.35*Math.max(0,1-q.t*7))*Math.max(1,cam.position.distanceTo(o.position)/11));}
+  draw(){const G=g(),e=G.E.find(e=>e.d.nex&&!e.dead);if(e)SG??=signer(A);SG?.show(e);
    if(!e)return;// the edge of a big circle follows the floor, so that a slope can't hide it
    for(const q of G.slams)if(q.big&&q.e===e){const n=Math.round(q.r*5);for(let i=0;i<n;i++){const a=i*TAU/n;A.dot(q.x+Math.sin(a)*q.r,q.z+Math.cos(a)*q.r,.26);}}
    for(const c of e.cl){const y=A.W.height(c.x,c.z),s=Math.min(1,c.t*2,(9-c.t)*2)*1.25;models.n_puff.draw({x:c.x,y:y+.1+.08*Math.sin(c.t*2+c.s),z:c.z,yaw:c.t*.7+c.s,scale:s,clip:"play",t:0});A.warn(c.x,c.z,1.35);}
    for(const s of e.sp_)models.n_spike.draw({x:s.x,y:A.W.height(s.x,s.z)-(s.t>1.5?(s.t-1.5)*5:Math.max(0,.12-s.t)*14),z:s.z,yaw:s.y,scale:1.05,clip:"play",t:0});},
-  hide(){for(const k in SG)SG[k].visible=false;}};}
+  hide(){SG?.show(null);}};}

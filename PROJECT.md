@@ -113,3 +113,9 @@ Random event lines are recordings: change a line in game.js or data.js, then als
 ## Collision
 - `python3 scripts/collide.py godwars [picture.png]` compares the model of a stage with what blocks you, and writes round blocks into `trunks` and shrunk or freed tiles into `part` of `game/assets/<stage>.json`. It can be run again; it replaces its own blocks. So far only the God Wars Dungeon has had it. For another stage add its start and its bridges and doorways to `START` and `LEAVE`.
 - `World.tall` holds the blocks higher than 1.1: they stop arrows and spells. Settings > hit boxes shows the round blocks.
+
+## Durial321
+- `durial.js`: last boss of Falador (`after:1`), 10 s after the 6-6-6 PKer. The party guests turn into a crowd that runs and shouts (`PANIC`, `GOT`, `SAVED`: jokes written for this game, never real quotes, no other player names, nothing about a real person).
+- Tricks in `DO`: hunt (3.5% of his health in damage makes him let go, else he heals 4%), whip, safe (blue circle), liar (the blue circle turns red), lag, ring. `__g.DU.force(e,phase,trick)` for tests.
+- `OWN_(e)` in `game.js` finds the module of a boss with a fight of its own (Nex, Durial321): `begin`, `take`, `step`, `flash`, `gloat`, `draw`.
+- `tests/still.py <boss> <difficulty>`: on Medium a player who stands still must die, one who dodges and prays must win.
