@@ -9,7 +9,7 @@ export const PH=[
  {n:"Dionysius, Bank Robber",hp:18000,min:42,pray:4.6,k:.85,sp:1.12,look:"old",em:0xffc040,tint:[1.05,.98,.85],fog:[.17,.13,.09]},
  {n:"Dionysius, Zamorak's Debtor",hp:20000,min:46,pray:4.1,k:.75,sp:1.25,look:"zam",em:0xff4020,tint:[1,.62,.58],fog:[.14,.02,.02]},
  {n:"Dionysius, Life of the Party",hp:26000,min:60,pray:3.5,k:.68,sp:1.42,look:"party",em:0x50a8ff,tint:[.78,.82,1.12],fog:[.03,.03,.10]}];
-const SAY={start:"You took your time.",p1:"Not bad. That was my warm-up.",die0:"You... win...",up:"Dead? I learned that trick in a coffin.",p2:"Zamorak owes me a favour.",die1:"Well fought, adventurer.",stop:"Stop the credits.",hat:"I robbed a bank for this hat.",party:"Now we party.",end:"Keep the hat. You earned it.",kill:"Back to Lumbridge with you.",slow:"Too slow!",wrong:"Wrong prayer!",sit:"Sit down, youngster."};
+const SAY={start:"You took your time.",harm:"Everyone thinks I am a harmless old man.",ask:"Ask the Draynor bank.",p1:"Not bad. That was my warm-up.",die0:"You... win...",up:"Dead? I learned that trick in a coffin.",p2:"Zamorak owes me a favour.",die1:"Well fought, adventurer.",stop:"Stop the credits.",hat:"I robbed a bank for this hat.",party:"Now we party.",end:"Keep the hat. You earned it.",kill:"Back to Lumbridge with you.",slow:"Too slow!",wrong:"Wrong prayer!",sit:"Sit down, youngster."};
 export const LINES=Object.values(SAY);
 // the three attacks that need a prayer. Each has its own pose, tune, colour on his robe, and a big sign over his head: a sword, a bow or a flame
 const CAST={melee:{clip:"human_zamorakspear_slash",c:[1,.42,.08],tune:[[196,.09],[147,.16]]},missiles:{clip:"human_bow",c:[.25,1,.2],tune:[[523,.07],[784,.07],[1047,.12]]},magic:{clip:"human_castteleport",c:[.25,.5,1],tune:[[1568,.05],[1319,.05],[1568,.05],[1319,.12]]}};
@@ -18,6 +18,7 @@ function signs(){const m=still(),R={},O=[1,.42,.08],L=[1,.78,.42],G=[.25,.9,.2],
  mk("melee",s=>{for(const [d,z,b,c] of [[.07,-.05,D,D],[0,0,O,L]]){s.box(0,.2,z,.2+d,.86+d,.05,b).box(0,.68,z,.142+d,.142+d,.05,b,0,0,.785).box(0,-.27,z,.6+d,.12+d,.07,c).box(0,-.47,z,.11+d,.34+d,.06,c);}s.box(0,.2,.03,.05,.8,.02,W);});
  mk("missiles",s=>{for(const [d,z,b,c] of [[.07,-.05,D,D],[0,0,G,W]]){for(let i=-4;i<=4;i++){const a=i*.29;s.box(Math.cos(a)*.62-.28,Math.sin(a)*.62,z,.11+d,.21+d,.06,b,0,0,a);}s.box(-.03,0,z,1.02+d,.07+d,.05,c).box(.52,0,z,.2+d,.2+d,.05,c,0,0,.785);if(!d)s.box(-.02,0,z,.025,1.12,.03,c);}});
  mk("magic",s=>{for(const [d,z,b,c] of [[.07,-.12,D,D],[0,0,B,C]]){s.ball(0,-.16,z,.4+d,.4+d,.1,b).cone(0,.36,z,.0,.31+d,.72+d,b).cone(-.27,.17,z,.0,.15+d,.5+d,b,0,.25).cone(.27,.17,z,.0,.15+d,.5+d,b,0,-.25);if(!d)s.ball(0,-.2,.1,.22,.24,.1,c).cone(0,.08,.2,0,.13,.36,c);}});return R;}
+const OPEN=18.4,SLAM=14.2;// the scene before the fight, and the moment his staff hits the floor
 const CINE=17,FAKE=6.2,ROLL=13.5;
 const CREDITS=[["Old School Survivors",1],["",0],["Final boss",2],["The Wise Old Man",0],["Defeated by",2],["You",0],["Times he said ow",2],["None",0],["Banks robbed",2],["One",0],["Healing received",2],["None. Sorry.",0],["Cabbages harmed",2],["None",0],["Special thanks",2],["Bob the cat",0],["Party hat",2],["",0]];
 export function finale(A){const g=()=>A.G;let F=null,e=null,SG=null;const wom=()=>models.wom;
@@ -72,11 +73,11 @@ export function finale(A){const g=()=>A.G;let F=null,e=null,SG=null;const wom=()
   async load(){models.wom??=await Figure.make();},
   begin(o={}){const G=g();O.end();F={ph:0,t:0,q:[],Z:[],L:[],R:[],B:[],S:null,past:[],hits:[],st:"intro",tt:0,vx:0,vz:0,mercy:0,hp:G.s.maxhp,bud:0,god:!!o.god,test:!!o.test,o};G.x=CX;G.z=CZ+8;G.yaw=0;G.pitch=.36;G.y=0;G.hp=G.s.maxhp;G.bossUp=null;
    e={k:"wiseman",d:A.BOSS.wiseman,boss:true,m:"wom",x:CX,z:CZ,y:0,yaw:0,hp:PH[0].hp,max:PH[0].hp,sp:0,r:.55,top:1.75,clip:"human_staffready",ct:0,pf:0,pw:0,atk:0,cd:0,fr:0,slow:0,weak:0,hf:0,kx:0,kz:0,sc:1.25,fl:9,rate:1,hurt:0};e.d.n=PH[0].n;G.E=[e];G.bossUp=e;F.G=G;const W=A.W;W.sink=0;W.paper.visible=false;W.u.dark.value=0;W.u.spot.value.w=0;W.u.tint.value.setRGB(...PH[0].tint,T.LinearSRGBColorSpace);W.u.em.value.setHex(PH[0].em,T.LinearSRGBColorSpace);FOG.c.setRGB(...PH[0].fog,T.LinearSRGBColorSpace);FOG.n.value=26;FOG.f.value=80;U.light.value=1;wom().set("old");wom().loose.visible=false;again("final");
-   if(o.phase){W.sink=o.phase>1?12:0;phase(o.phase);}else talk("start",3);},
+   if(o.phase){W.sink=o.phase>1?12:0;phase(o.phase);}else{F.st="open";F.ct=0;O.openStage();}},
   end(){F=null;e=null;for(const k in SG)SG[k].visible=false;if(models.wom)models.wom.loose.visible=false;O.dom(false);$("#view").style.filter="";},
   // false: the game runs on. true: a scene plays, you have no control
-  busy(){return!!F&&F.G===g()&&(F.st==="cine"||F.st==="roll"||F.st==="dark");},
-  mood(){if(!F)return"final";return F.st==="fakeend"||F.st==="roll"||F.act==="die"&&F.st==="turn"?"village":F.st==="cine"&&F.ct<HATON||F.st==="dark"?null:"final";},
+  busy(){return!!F&&F.G===g()&&(F.st==="open"||F.st==="cine"||F.st==="roll"||F.st==="dark");},
+  mood(){if(!F)return"final";return F.st==="fakeend"||F.st==="roll"||F.act==="die"&&F.st==="turn"?"village":F.st==="open"&&F.ct<SLAM||F.st==="cine"&&F.ct<HATON||F.st==="dark"?null:"final";},
   goal(){return!F||F.st==="won"?"Victory":F.st==="turn"&&F.act==="die"?"Victory":"Defeat "+PH[F.ph].n;},
   take,
   // a prayer attack lands
@@ -100,7 +101,7 @@ export function finale(A){const g=()=>A.G;let F=null,e=null,SG=null;const wom=()
    for(let i=0;i<F.R.length;i++){const r=F.R[i];if(!r)continue;if(r.d>0){r.d-=dt;continue;}r.r+=r.sp*dt;if(!air&&Math.abs(Math.hypot(G.x-r.x,G.z-r.z)-r.r)<.42)hit("wave");if(r.r>RAD*2)F.R[i]=null;}
    for(const b of F.B){if(b.hold>0){b.hold-=dt;continue;}b.t+=dt;b.x+=Math.sin(b.a)*b.sp*dt;b.z+=Math.cos(b.a)*b.sp*dt;if(Math.hypot(b.x-G.x,b.z-G.z)<.5&&G.y<1.1){b.t=99;hit("bullet");}if(Math.hypot(b.x-CX,b.z-CZ)>RAD+.5)b.t=99;}F.B=F.B.filter(b=>b.t<20);
    if(F.S){F.S.t+=dt;if(F.S.t>=F.S.w){const s=F.S;F.S=null;sfx("cannon",1);sfx("bDie",.5,1.5);G.shake=.9;for(let i=0;i<10;i++){const a=i*2.4,d=3+i;A.fx("fxFireH",CX+Math.sin(a)*d,CZ+Math.cos(a)*d,1.5);}if(!s.L.some(q=>Math.hypot(G.x-q.x,G.z-q.z)<q.r+.1)){F.mercy=0;hit("safe");}}}},
-  draw(dt){if(!F)return;const G=g();A.W.show(F,dt);sign();for(const b of F.B)models[b.m].draw({x:b.x,y:b.m==="coins"?.65:.45,z:b.z,yaw:b.m==="coins"?G.time*6:b.a,scale:b.m==="coins"?1.1:1,clip:b.m==="coins"?"idle":"play",t:b.t,loop:true});for(const b of F.B)A.spot(b.x,b.z,.34);
+  draw(dt){if(!F)return;const G=g();A.W.show(F,dt);sign();if(F.st==="open"&&F.ct<SLAM+3)for(let i=0;i<11;i++){const a=i*2.39996,r=.9+(i%4)*.42;models.coins.draw({x:CX+Math.sin(a)*r,y:.02,z:CZ-.5+Math.cos(a)*r*.8,yaw:a*3,scale:1.5+(i%3)*.4,clip:"idle",t:0,loop:true});}for(const b of F.B)models[b.m].draw({x:b.x,y:b.m==="coins"?.65:.45,z:b.z,yaw:b.m==="coins"?G.time*6:b.a,scale:b.m==="coins"?1.1:1,clip:b.m==="coins"?"idle":"play",t:b.t,loop:true});for(const b of F.B)A.spot(b.x,b.z,.34);
    if(F.ph===2&&F.st==="fight")models.kril.draw({x:CX,y:-5.5,z:CZ-RAD-9,yaw:0,scale:3.2,clip:F.pat==="safe"||F.pat==="beams"?"godwars_zamorak_magic_attack":"idle",t:G.time,loop:true,fl:[.5,.05,.02,.45]});},
   // ---------- the fake victory screen. It is the real one, until he gets up
   fake(dt){F.ct=(F.ct??0)+dt;const t=F.ct,up=t>FAKE-2.6;if(up&&!F.up){F.up=true;F.st="fakeend";speak("wom",SAY.up);sfx("bDie",.7,1.3);const d=$("#end");d.classList.add("glitch");$("#endt").textContent="Sit?";$("#ends").textContent=SAY.up;$("#endstats").innerHTML="";}
@@ -110,8 +111,36 @@ export function finale(A){const g=()=>A.G;let F=null,e=null,SG=null;const wom=()
   poke(){if(F?.st==="fakeend"&&!F.up)F.ct=FAKE-2.6;},
   rise(){const G=g();e.x=CX;e.z=CZ-3;G.x=CX;G.z=CZ+6;G.yaw=0;F.act=null;pose("human_staffready");phase(2);talk("p2",3);sfx("bDie",1,.7);G.shake=1;},
   // ---------- credits, and the scene with the hat
-  dom(on){const d=$("#cine");d.hidden=!on;$("#hud").style.visibility=on?"hidden":"";if(!on){$("#roll").hidden=true;$("#sub").textContent="";$("#ttl").hidden=true;$("#cfade").style.opacity=0;d.className="";}},
-  scene(dt){const G=g();if(F.st==="roll"){F.ct+=dt;const R=$("#roll");if(R.hidden){R.hidden=false;R.innerHTML=CREDITS.map(([t,k])=>`<p class="r${k}">${t||"&nbsp;"}</p>`).join("");}$("#cfade").style.opacity=Math.min(1,F.ct/1.2);const stop=ROLL-2.4,q=Math.min(F.ct,stop);R.style.transform=`translateY(${(innerHeight-(q-1)*(innerHeight*.5+R.offsetHeight)/(stop-1)).toFixed(0)}px)`;if(F.ct>=stop&&!F.up){F.up=true;sfx("prayOff",1,.5);sfx("smack",1,.5);speak("wom",SAY.stop);R.classList.add("stop");$("#sub").textContent=SAY.stop;}if(F.ct>=ROLL){F.up=false;R.hidden=true;R.classList.remove("stop");$("#sub").textContent="";F.st="cine";F.ct=0;F.cue={};O.stage();}return;}
+  dom(on){const d=$("#cine");d.hidden=!on;$("#hud").style.visibility=on?"hidden":"";if(!on){$("#roll").hidden=true;$("#sub").textContent="";$("#skp").hidden=true;$("#ttl").hidden=true;$("#cfade").style.opacity=0;d.className="";}},
+  // ---------- the scene before the fight. The first time you see all of it, after that you may skip it
+  openStage(){const G=g(),W=A.W;O.dom(true);$("#cine").className="bars";$("#cfade").style.opacity=1;$("#ttl").innerHTML="<b>The Wise<br>Old Man</b><i>Draynor Village</i>";$("#skp").textContent=A.jumpKey()+" to skip";$("#skp").hidden=!set.womSeen;e.yaw=Math.PI;G.x=CX;G.z=CZ+15;G.y=0;G.vy=0;G.yaw=0;G.pl.g.visible=false;W.u.dark.value=.92;W.u.spot.value.set(0,0,4.6,1);},
+  openEnd(){const G=g(),W=A.W;O.dom(false);$("#ttl").innerHTML="<b>Dionysius</b><i>The Wise Old Man</i>";$("#view").style.filter="";W.u.dark.value=0;W.u.spot.value.w=0;U.light.value=1;if(F.ct<SLAM)again("final");G.x=CX;G.z=CZ+8.5;G.yaw=0;G.pitch=.3;G.mv=G.aim=Math.PI;G.fx=[];G.shake=0;e.yaw=0;e.hold=false;pose("human_staffready");if(!set.womSeen){set.womSeen=1;A.save();}phase(0);},
+  open(dt){const G=g(),W=A.W,K=wom(),was=F.ct,t=F.ct+=dt,cue=(s,f)=>{if(t>=s&&was<s)f();},line=(s,k,d)=>{cue(s,()=>{$("#sub").textContent=SAY[k];speak("wom",SAY[k]);});cue(s+d,()=>{$("#sub").textContent="";});};
+   if(set.womSeen&&A.skip()||t>=OPEN)return O.openEnd();
+   $("#cfade").style.opacity=t<1.6?1-t/1.6:0;let clip="human_staffready",ct=t,fl=null,yaw=Math.PI;
+   for(const s of [.9,1.5,2.0,2.7,3.3])cue(s,()=>sfx("coins",.45,rnd(.85,1.1)));
+   // you come in. He does not even look up
+   const z=lerp(15,8.5,clamp((t-3.9)/2.9,0,1)),walk=t>3.9&&t<6.8;G.x=CX;G.z=CZ+z;G.pl.g.visible=t>3.9;G.pl.g.position.set(G.x,0,G.z);G.pl.update(dt,walk,Math.PI,Math.PI,2.3);for(let s=4.1;s<6.7;s+=.48)cue(s,()=>sfx("bStep",.3,1.5));
+   line(7.1,"start",1.7);line(9.1,"harm",2.7);line(12.4,"ask",1.7);
+   if(t>11.9)yaw=lerp(Math.PI,0,(k=>k*k*(3-2*k))(clamp((t-11.9)/.7,0,1)));cue(11.9,()=>sfx("swing",.6,.6));
+   // the staff comes down, and the lights go on
+   if(t>SLAM-.95&&t<SLAM+.7){clip="toa_sot_cast_b";ct=Math.min(K.dur(clip)-.05,(t-SLAM+.95)*1.25);}
+   cue(SLAM,()=>{again("final");G.shake=1.2;sfx("cannon",1,.7);sfx("bDie",.8,.6);A.fx("fxBandosH",CX,CZ,2.6);$("#ttl").hidden=false;$("#cine").className="bars hit";for(let i=0;i<10;i++){const a=i/10*TAU;A.fx("fxStrike",CX+Math.sin(a)*4,CZ+Math.cos(a)*4,1.4);}});cue(SLAM+.55,()=>{$("#cine").className="bars";});cue(SLAM+2.1,()=>{$("#ttl").hidden=true;});
+   const im=t>=SLAM&&t<SLAM+.34,ph=Math.floor((t-SLAM)/.085);$("#view").style.filter=im?(ph%2?"invert(1) grayscale(1) contrast(4)":"grayscale(1) contrast(4)"):"";
+   if(t>SLAM){W.u.dark.value=Math.max(0,.92-(t-SLAM)*1.6);W.u.spot.value.w=W.u.dark.value;fl=[.35,.65,1,Math.max(0,.7-(t-SLAM)*.7)];}U.light.value=t<SLAM?.5:lerp(.5,1,clamp((t-SLAM)*1.6,0,1));
+   e.clip=clip;e.ct=ct;e.hold=true;e.yaw=yaw;F.fl_=fl;for(const f of G.fx)f.t+=dt;G.fx=G.fx.filter(f=>f.t<f.d);G.shake=Math.max(0,G.shake-dt*1.8);G.time+=dt;},
+  openShot(){const t=F.ct,h=1.42*e.sc,sm=(a,b)=>{const k=clamp((t-a)/(b-a),0,1);return k*k*(3-2*k);};let p,l,f=45,r=0;
+   if(t<3.9){const k=sm(0,3.9);p=[CX+lerp(8,3.4,k),lerp(9,2.2,k),CZ+lerp(9,5.2,k)];l=[CX,lerp(.4,1,k),CZ];f=44;}// down from the ceiling, to a man alone with his gold
+   else if(t<6.9){const z=g().z;p=[CX+1.05,.34,z+1.7];l=[CX-.15,1.15,CZ];f=48;}// at your heels
+   else if(t<9){const k=sm(6.9,9);p=[CX-1.25+.2*k,h-.12,CZ-1.75];l=[CX+.42,h-.1,CZ];f=42;}// his face, you behind him
+   else if(t<11.9){const k=sm(9,11.9);p=[CX-.5+.4*k,h-.18,CZ-1.75+.62*k];l=[CX,h+.0,CZ];f=lerp(40,34,k);r=.05*k;}
+   else if(t<SLAM-.75){const k=sm(11.9,SLAM-.75);p=[CX+1.1-.7*k,.55+.2*k,CZ+2.7-.7*k];l=[CX,h-.12,CZ];f=44;r=-.09;}
+   else if(t<SLAM){p=[CX-1.5,.3,CZ+1.7];l=[CX,h-.3,CZ];f=56;r=.12;}
+   else if(t<SLAM+2.1){const k=1-(1-clamp((t-SLAM-.3)/1.6,0,1))**3;p=[CX+.05+1.4*k,h-.3-.75*k,CZ+1.5+4.2*k];l=[CX-1.25*k,h+.05-.15*k,CZ];f=38+16*k;r=.1*k;}
+   else if(t<SLAM+3){const k=sm(SLAM+2.1,SLAM+3);p=[CX+8.4-.8*k,1.15,CZ+4.3];l=[CX,1.05,CZ+4.3];f=50;}// the two of you
+   else{const k=sm(SLAM+3,OPEN-.1);p=[CX+.55,lerp(.8,3.4,k),CZ+lerp(10.5,13.6,k)];l=[CX,lerp(1.4,.9,k),CZ];f=lerp(44,set.fov,k);}
+   return[p,l,f,r];},
+  scene(dt){const G=g();if(F.st==="open")return O.open(dt);if(F.st==="roll"){F.ct+=dt;const R=$("#roll");if(R.hidden){R.hidden=false;R.innerHTML=CREDITS.map(([t,k])=>`<p class="r${k}">${t||"&nbsp;"}</p>`).join("");}$("#cfade").style.opacity=Math.min(1,F.ct/1.2);const stop=ROLL-2.4,q=Math.min(F.ct,stop);R.style.transform=`translateY(${(innerHeight-(q-1)*(innerHeight*.5+R.offsetHeight)/(stop-1)).toFixed(0)}px)`;if(F.ct>=stop&&!F.up){F.up=true;sfx("prayOff",1,.5);sfx("smack",1,.5);speak("wom",SAY.stop);R.classList.add("stop");$("#sub").textContent=SAY.stop;}if(F.ct>=ROLL){F.up=false;R.hidden=true;R.classList.remove("stop");$("#sub").textContent="";F.st="cine";F.ct=0;F.cue={};O.stage();}return;}
    const was=F.ct;F.ct+=dt;O.play(F.ct,was,dt);if(F.ct>=CINE){O.dom(false);F.act=null;F.st="fight";$("#view").style.filter="";G.yaw=0;G.pitch=.3;G.fovK=null;wom().loose.visible=false;pose("human_staffready");phase(3);}},
   stage(){const G=g(),W=A.W;clear();G.fx=[];e.x=CX;e.z=CZ;e.yaw=0;G.x=CX;G.z=CZ+8.5;G.y=0;G.vy=0;G.air=false;G.yaw=0;W.sink=12;W.paper.visible=true;W.u.dark.value=1;W.u.spot.value.set(0,0,4.2,1);FOG.c.setRGB(...PH[3].fog,T.LinearSRGBColorSpace);W.u.tint.value.setRGB(...PH[3].tint,T.LinearSRGBColorSpace);W.u.em.value.setHex(PH[3].em,T.LinearSRGBColorSpace);wom().set("zam");$("#cine").className="bars";},
   play(t,was,dt){const G=g(),W=A.W,H=wom().loose,K=wom(),cue=(s,f)=>{if(t>=s&&was<s)f();},sub=x=>{$("#sub").textContent=x;},D=K.dur("human_death")-.05,head=1.461*e.sc;let clip="human_death",ct=D,fl=null;
@@ -128,10 +157,11 @@ export function finale(A){const g=()=>A.G;let F=null,e=null,SG=null;const wom=()
    const im=t>=HATON&&t<HATON+.34,ph=Math.floor((t-HATON)/.085);$("#view").style.filter=im?(ph%2?"invert(1) grayscale(1) contrast(4)":"grayscale(1) contrast(4)"):"";
    if(t>HATON){W.u.dark.value=Math.max(0,1-(t-HATON)*1.2);W.u.spot.value.w=W.u.dark.value;fl=[.35,.65,1,Math.max(0,.75-(t-HATON)*.6)];}
    e.clip=clip;e.ct=ct;e.hold=true;e.yaw=0;F.fl_=fl;U.light.value=t<HATON?.82:1;for(const f of G.fx)f.t+=dt;G.fx=G.fx.filter(f=>f.t<f.d);G.shake=Math.max(0,G.shake-dt*1.8);G.time+=dt;},
-  flash(){if(F?.st==="cine")return F.fl_;const q=F?.st==="fight"&&g().flicks[0];return q?[...CAST[q.style].c,.45+.2*Math.sin(g().time*18)]:null;},
+  flash(){if(F?.st==="cine"||F?.st==="open")return F.fl_;const q=F?.st==="fight"&&g().flicks[0];return q?[...CAST[q.style].c,.45+.2*Math.sin(g().time*18)]:null;},
   // the camera of the scene: a list of shots
-  shoot(){if(F?.st!=="cine")return false;const t=F.ct,s=g().shake*.12*set.shake/60,h=1.42*e.sc,sm=(a,b)=>{const k=clamp((t-a)/(b-a),0,1);return k*k*(3-2*k);};let p,l,f=45,r=0;
-   if(t<4.4){const k=sm(0,4.4);p=[CX+2.8-1.2*k,.32,CZ+1.9];l=[CX-.1,.25,CZ-.4];f=40;}
+  shoot(){if(F?.st!=="cine"&&F?.st!=="open")return false;const t=F.ct,s=g().shake*.12*set.shake/60,h=1.42*e.sc,sm=(a,b)=>{const k=clamp((t-a)/(b-a),0,1);return k*k*(3-2*k);};let p,l,f=45,r=0;
+   if(F.st==="open")[p,l,f,r]=O.openShot();
+   else if(t<4.4){const k=sm(0,4.4);p=[CX+2.8-1.2*k,.32,CZ+1.9];l=[CX-.1,.25,CZ-.4];f=40;}
    else if(t<7.2){const y=lerp(12,5.6,(t-4.4)/2.8),a=.7+(t-4.4)*.5;p=[CX+Math.sin(a)*1.5,y-.25,CZ+Math.cos(a)*1.5];l=[CX,y+.12,CZ];f=38;}
    else if(t<8.7){const k=sm(7.2,8.7);p=[CX+.9,.35+.7*k,CZ+2.3];l=[CX,.45+.95*k,CZ];f=42;}
    else if(t<10.3){const a=-1.9+sm(8.7,10.3)*2.3;p=[CX+Math.sin(a)*2.6,.5,CZ+Math.cos(a)*2.6];l=[CX,h+.25,CZ];f=50;r=.12;}
@@ -141,9 +171,9 @@ export function finale(A){const g=()=>A.G;let F=null,e=null,SG=null;const wom=()
    else if(t<HATON+3.2){p=[CX-1.2,h+.35,CZ+1.1];l=[CX-.45,h+.25,CZ+.2];f=36;r=.2;}
    else if(t<HATON+3.6){p=[CX-1.1,.35,CZ+1.5];l=[CX+.1,h+.1,CZ];f=50;r=-.2;}
    else{const k=sm(HATON+3.6,CINE-.1);p=[CX+.55,lerp(.8,3.4,k),CZ+lerp(10.5,13.6,k)];l=[CX,lerp(1.4,.9,k),CZ];f=lerp(44,set.fov,k);}
-   cam.position.set(p[0]+rnd(-s,s),p[1]+rnd(-s,s),p[2]+rnd(-s,s));cam.up.set(0,1,0);cam.lookAt(...l);cam.rotateZ(r);if(cam.fov!==f){cam.fov=f;cam.updateProjectionMatrix();}g().pl.g.visible=t>HATON+3.6;return true;},
+   cam.position.set(p[0]+rnd(-s,s),p[1]+rnd(-s,s),p[2]+rnd(-s,s));cam.up.set(0,1,0);cam.lookAt(...l);cam.rotateZ(r);if(cam.fov!==f){cam.fov=f;cam.updateProjectionMatrix();}g().pl.g.visible=F.st==="open"?t>3.9&&(t<11.9||t>SLAM+2.1):t>HATON+3.6;return true;},
   // speed lines and the glint on his spectacles
-  ink(q,w,h){if(F?.st!=="cine")return;const t=F.ct,on=t>9.6&&t<HATON||t>HATON+.3&&t<HATON+3.6;if(on){const n=Math.floor(t*14);let s=n*7919%9973;const R=()=>(s=(s*7307+11)%9973)/9973,cx=w/2,cy=h*.48,m=Math.hypot(w,h)/2;q.fillStyle=t<HATON?"rgba(255,255,255,.75)":"rgba(210,230,255,.6)";for(let i=0;i<46;i++){const a=R()*TAU,r=m*(.52+.3*R()),v=.006+.014*R();q.beginPath();q.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);q.lineTo(cx+Math.cos(a-v)*m*1.2,cy+Math.sin(a-v)*m*1.2);q.lineTo(cx+Math.cos(a+v)*m*1.2,cy+Math.sin(a+v)*m*1.2);q.fill();}}
-   const k=t-HATON-2.45;if(k>0&&k<.35){const x=w*.56,y=h*.47,r=h*.55*Math.sin(k/.35*Math.PI);q.fillStyle="#fff";for(const [a,b] of [[r,h*.012],[h*.012,r]]){q.beginPath();q.moveTo(x-a,y);q.lineTo(x,y-b);q.lineTo(x+a,y);q.lineTo(x,y+b);q.fill();}}}};
+  ink(q,w,h){const op=F?.st==="open";if(!op&&F?.st!=="cine")return;const t=F.ct,H0=op?SLAM:HATON,on=op?t>SLAM-.75&&t<SLAM||t>SLAM+.3&&t<SLAM+2.1:t>9.6&&t<HATON||t>HATON+.3&&t<HATON+3.6;if(on){const n=Math.floor(t*14);let s=n*7919%9973;const R=()=>(s=(s*7307+11)%9973)/9973,cx=w/2,cy=h*.48,m=Math.hypot(w,h)/2;q.fillStyle=t<H0?"rgba(255,255,255,.75)":"rgba(210,230,255,.6)";for(let i=0;i<46;i++){const a=R()*TAU,r=m*(.52+.3*R()),v=.006+.014*R();q.beginPath();q.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);q.lineTo(cx+Math.cos(a-v)*m*1.2,cy+Math.sin(a-v)*m*1.2);q.lineTo(cx+Math.cos(a+v)*m*1.2,cy+Math.sin(a+v)*m*1.2);q.fill();}}
+   const k=op?9:t-HATON-2.45;if(k>0&&k<.35){const x=w*.56,y=h*.47,r=h*.55*Math.sin(k/.35*Math.PI);q.fillStyle="#fff";for(const [a,b] of [[r,h*.012],[h*.012,r]]){q.beginPath();q.moveTo(x-a,y);q.lineTo(x,y-b);q.lineTo(x+a,y);q.lineTo(x,y+b);q.fill();}}}};
  return O;}
 const HATON=11.4;

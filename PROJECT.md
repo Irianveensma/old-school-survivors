@@ -10,7 +10,7 @@ Private fan-made single-player game in the style of Old School RuneScape: third-
 ## In the game
 - Fighters: Torag, Dharok, Karil, Ahrim. Each has wearable gear in 9 slots with set bonuses.
 - Stages: Lumbridge (Graardor), Falador Massacre (6-6-6 PKer), Wilderness (Maxed PKer), God Wars Dungeon (four generals), TzHaar Fight Cave (TzTok-Jad).
-- Jad: every attack must be blocked, a miss costs up to 80% of max health, he takes 40% damage unless weakened by a block, healers at 50%, double attacks below 50%. Beating him unlocks the Fire cape for every run.
+- Jad: every attack must be blocked, a miss costs up to 80% of max health, he takes 40% damage unless weakened by a block, healers at 50%, double attacks below 50%. Beating him through his portal gives your world's character the Fire cape. No run starts with a cape.
 - Special events: Sandwich lady, Evil Bob, Genie, Sergeant Damien, Mysterious Old Man, Drunken Dwarf.
 - Chinchompas explode 2 seconds after death. Magnets pull in experience and coins. Opened chests come back after 55 seconds elsewhere.
 - Stairs and ladders, upper floors, jumping off balconies, champions, flick streaks, settings with rebindable keys.
