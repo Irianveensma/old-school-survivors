@@ -128,3 +128,8 @@ Random event lines are recordings: change a line in game.js or data.js, then als
 ## Look of the open world
 - `surface.js` paints 15 small pictures by code (stone, plaster, timber, tiles, leaves, bark, rock, needles, boards, grass, sand, snow, earth, burnt ground). `Mesher.as(PICTURE, f)` in `open.js` picks one for the shapes in `f`; `LOOK` gives some colours a standard picture.
 - Land further than `NEAR` tiles is built with `m.low`: plain trees, no small things on the ground. `stream()` swaps a piece when you get close. Keep new small props out of the `low` version.
+
+## Zones, portals and villages
+- `LEVEL` in `open.js` is the list of difficulties; `lv` of a region in `REG` or an island in `ISLE` picks one. It scales health and hits of everything in that zone, on top of Easy, Medium and Master (`zone()` in `game.js`). Portal stages are not touched.
+- `portals()` in `open.js` puts nine portals in Harrowford's square and one back in every zone (`W.hops`, objects of kind `hop`).
+- `village.js`: things against walls without a door (`STUFF` per region, `PROP`), paving, bunting, and the wear on walls and roofs (`wearWall`, `holes`). Never put something solid in a street. `tests/hop.py` walks to every house, person and portal.
