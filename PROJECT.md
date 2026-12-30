@@ -133,3 +133,9 @@ Random event lines are recordings: change a line in game.js or data.js, then als
 - `LEVEL` in `open.js` is the list of difficulties; `lv` of a region in `REG` or an island in `ISLE` picks one. It scales health and hits of everything in that zone, on top of Easy, Medium and Master (`zone()` in `game.js`). Portal stages are not touched.
 - `portals()` in `open.js` puts nine portals in Harrowford's square and one back in every zone (`W.hops`, objects of kind `hop`).
 - `village.js`: things against walls without a door (`STUFF` per region, `PROP`), paving, bunting, and the wear on walls and roofs (`wearWall`, `holes`). Never put something solid in a street. `tests/hop.py` walks to every house, person and portal.
+
+## Farming
+- `farm.js`: levels stop at 99 (`MAXLVL`). Once every skill, ability and power-up is taken, a level offers `MASTER` picks (small, permanent). `xpFor` in `game.js` gets steep from level 74. A save from before this gets the picks its levels never gave (`owed` in `roam.js`).
+- Level 99 gives the three skill capes (`cape99m`, `cape99r`, `cape99w` in `gear.js`).
+- `RARE`: one rare drop per monster type, three times as likely on a slayer task for it. `PET`: boss pets, looks only. Every fifth slayer task is a long one, +1% damage for good, 25 at most. All of it is in `G.log_`, saved as `log`, and shown in the pause menu's collection log.
+- `G.s.farm` is the strength that came from farming. It is divided out of `G.bd`, so bosses don't grow with it. Test: `tests/farm.py`.
