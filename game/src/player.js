@@ -3,7 +3,7 @@ const made=new Map(),whole={},LK=id=>{const l=ITEMS[id]?.look;return l&&(PIECE[l
 const model=id=>{let m=made.get(id);if(m)return m;const l=LK(id),src=typeof l.p==="string"&&PIECE[l.p]?cut(whole[PIECE[l.p][0]].scene,l.p):(()=>{const o=[];parts["g"+l.p].scene.traverse(q=>{if(q.isSkinnedMesh)o.push({g:q.geometry,o:q});});return o;})();// every outfit was stored with its own hinge points; the player's skeleton has others, so the parts take those
  const ref={};parts.body_torso.scene.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.bones.forEach((b,i)=>{ref[b.name]??=o.skeleton.boneInverses[i];});});
  m=src.map(q=>({g:l.r?dyed(q.g,l.r,l.c):q.g,o:q.o,inv:q.o.skeleton.bones.map((b,i)=>ref[b.name]??q.o.skeleton.boneInverses[i])}));made.set(id,m);return m;};
-const mat=(tr,side=T.DoubleSide,near=0)=>new T.ShaderMaterial({uniforms:{...U,fl:PF,near:{value:near}},side,transparent:tr,depthWrite:!tr,vertexShader:`uniform float near;
+export const mat=(tr,side=T.DoubleSide,near=0)=>new T.ShaderMaterial({uniforms:{...U,fl:PF,near:{value:near}},side,transparent:tr,depthWrite:!tr,vertexShader:`uniform float near;
 #include <common>
 #include <skinning_pars_vertex>
 attribute vec4 color;varying vec4 vC;varying vec3 vP;varying float vD;void main(){#include <beginnormal_vertex>
@@ -15,10 +15,12 @@ const PF={value:new T.Vector4(1,0,0,0)};
 const LEGS=new Set([35,47,43,36,39,38,40,37,57,167,46,48,33,166,42,44,34,45,32,31,76,77,79,80,81,82,83,89,90,168].map(g=>"bone_"+g));
 // the jump is worked out on top of the pose of the moment, so it fits every weapon: which bones hang from the hip and which from the knee
 const bn=l=>l.map(g=>"bone_"+g),LEG=[{hip:"bone_42",knee:"bone_34",up:bn([34,33,44,80]),lo:bn([31,32,45,48,77,83,166])},{hip:"bone_40",knee:"bone_35",up:bn([35,36,43,81]),lo:bn([37,38,46,47,76,82,167])}],TAIL={bone_14:.5,bone_15:.75,bone_13:.85,bone_12:1},SKIRT=bn([57,79,168]);
-let base=null;const parts={};
-class Rig{constructor(root,clips,ft){this.root=root.clone(true);this.mx=new T.AnimationMixer(this.root);this.clips=clips;this.ft=ft;this.act=null;this.b={};this.root.traverse(o=>{if(o!==this.root)this.b[o.name]=o;});}
+export let base=null;export const parts={};
+export class Rig{constructor(root,clips,ft){this.root=root.clone(true);this.mx=new T.AnimationMixer(this.root);this.clips=clips;this.ft=ft;this.act=null;this.b={};this.root.traverse(o=>{if(o!==this.root)this.b[o.name]=o;});}
  play(n,{loop=true,fade=.14,rate=1,restart=false}={}){if(this.name===n&&!restart){this.act.timeScale=rate;return;}const c=this.clips.find(c=>c.name===n);if(!c)return;const a=this.mx.clipAction(c),old=this.act;a.reset();a.setLoop(loop?T.LoopRepeat:T.LoopOnce,Infinity);a.clampWhenFinished=true;a.timeScale=rate;a.play();if(old&&old!==a){if(set.smooth&&fade)a.crossFadeFrom(old,fade,false);else old.stop();}this.act=a;this.name=n;}
  update(dt){this.mx.update(dt);if(!set.smooth&&this.act){const f=this.ft[this.name];if(f){const t=this.act.time;let q=0;for(const v of f)if(v<=t+1e-4)q=v;this.act.time=q;this.mx.update(0);this.act.time=t;}}}}
+// turn a limb so that its end reaches a point. S, E: the bones of its two hinges, H: the bone at the end, up and lo: the bones that move with each half, pole: which way the middle hinge points
+export function limbTo(B,S,E,H,up,lo,P,pole,k=1){const s=B[S].position.clone(),e=B[E].position.clone(),h=B[H].position.clone();P=h.clone().lerp(P,k);const a=s.distanceTo(e),b=e.distanceTo(h),D=P.clone().sub(s),d=clamp(D.length(),Math.abs(a-b)+.01,(a+b)*.99);D.normalize();const m=(a*a-b*b+d*d)/(2*d),o=Math.sqrt(Math.max(0,a*a-m*m)),mid=s.clone().addScaledVector(D,m),was=e.clone().sub(s);was.addScaledVector(D,-was.dot(D)).normalize();const out=pole.clone().addScaledVector(D,-pole.dot(D)).normalize();if(k<1&&was.lengthSq()>.5)out.lerp(was,1-k).normalize();const e2=mid.addScaledVector(out,o),h2=s.clone().addScaledVector(D,d),Q=(x,y,z,w)=>new T.Quaternion().setFromUnitVectors(x.clone().sub(y).normalize(),z.clone().sub(w).normalize()),q1=Q(e,s,e2,s),q2=Q(h,e,h2,e2);for(const [L,c,c2,q] of [[up,s,s,q1],[lo,e,e2,q2]])for(const n of L){const w=B[n];if(!w)continue;w.position.sub(c).applyQuaternion(q).add(c2);w.quaternion.premultiply(q);}return h2;}
 // the same shading for things that stand still
 export const still=()=>{const m=mat(false);m.uniforms.fl={value:new T.Vector4(1,0,0,0)};return m;};
 export class Player{

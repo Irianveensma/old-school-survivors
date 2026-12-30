@@ -101,3 +101,11 @@ Random event lines are recordings: change a line in game.js or data.js, then als
 
 ## Mod Ash (`ash.js`)
 - A friendly visitor in every portal stage with one small job per stage (`JOBS`). He can't be hit and monsters ignore him. He is a cameo: own lines only, no quotes, no photo, no voice.
+
+## Nex
+- `nex.js` is her body: modelled by hand here (no model or texture file), tubes on the player's skeleton, arm skin worked out every frame. The owner approved this look, so leave it.
+- `nexfight.js` is the fight: `PHASE` (smoke, shadow, blood, ice, zaros), `DO` (one function per trick), `take` (a phase lasts at least `LEAST` seconds), one last blast before she dies. Prayer attacks go through the normal `flick`, so they stay 3.2 s apart, and her sign over her head shows on Master.
+- `after:4` in `BOSS.nex` keeps her altar hidden until four bosses are dead. Then `wakes()` opens a portal next to the player; she comes by herself after `NEX_WAIT` seconds.
+- Menu button "Test Nex" runs `testFinal(0,false,"nex")`: best gear, straight to her, nothing is saved (`G.carry.test`).
+- `__g.NX.force(e,phase,trick)` starts one trick for a test or a picture.
+- Mod Ash holds a red travel mug (`mug()` and `reach()` in `ash.js`).

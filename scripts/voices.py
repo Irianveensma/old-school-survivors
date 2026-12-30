@@ -12,6 +12,7 @@ C={# voice, speed, language, effect
  "oldman":("bm_lewis",.8,"en-gb",P(1.05),(5.5,.0011)),
  "dwarf":("bm_george",.76,"en-gb",P(.9),(2.3,.006)),
  "wom":("bm_daniel",.86,"en-gb",P(.95)+",aecho=.9:.6:40:.12",(4.2,.0007)),
+ "nex":("bf_isabella",.84,"en-gb",P(.86)+",aecho=.9:.7:55|90:.28|.16",(3.1,.0006)),
  "champ":("am_michael",.95,"en-us",P(.88)+",aecho=.9:.6:25:.1")}
 FOOD=["baguette","triangle sandwich","square sandwich","roll","meat pie","kebab","chocolate bar"]
 L={"sandwich":["You look hungry to me!","Hope that fills you up!","I said THAT one!"]+[f"Have a {f}, dear. Only that one!" for f in FOOD],
@@ -21,6 +22,7 @@ L={"sandwich":["You look hungry to me!","Hope that fills you up!","I said THAT o
  "oldman":["I have something for you","Good luck. You need it."],
  "dwarf":["I 'new it were you, matey!","'Ere, have some of the good stuff!"],
  "wom":["You took your time.","Everyone thinks I am a harmless old man.","Ask the Draynor bank.","Not bad. That was my warm-up.","You... win...","Dead? I learned that trick in a coffin.","Zamorak owes me a favour.","Well fought, adventurer.","Stop the credits.","I robbed a bank for this hat.","Now we party.","Keep the hat. You earned it.","Back to Lumbridge with you.","Too slow!","Wrong prayer!","Sit down, youngster."],
+ "nex":["Four generals dead. Thank you for opening my door.","Breathe in.","Now find me.","Yours will do.","Hold still.","Enough games.","Come closer.","Feed me.","Then we go together.","Put this one with the others."],
  "champ":["For Bob!"]}
 SAY={"I 'new it were you, matey!":"I noo it were yooou, matey!","'Ere, have some of the good stuff!":"Ear, have some o' the good stuff!","I said THAT one!":"I said, that one!","I have something for you":"I have something for you."}
 slug=lambda k,t:k+"_"+re.sub(r"[^a-z0-9]+","-",t.lower()).strip("-")
