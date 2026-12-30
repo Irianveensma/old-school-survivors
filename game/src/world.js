@@ -6,7 +6,7 @@ export const mats=()=>{const base=new T.ShaderMaterial({uniforms:U,side:T.Double
 // Falador's roofs hold black faces that only carried texture directions and stick out of the houses: leave them out.
 // (In the other areas the same black is used for real windows, cracks and ground.)
 function tidy(g){const p=g.attributes.position.array,c=g.attributes.color.array,I=g.index.array,dark=v=>c[v*4]===10&&c[v*4+1]===9&&c[v*4+2]===9;let n=0;for(let i=0;i<I.length;i+=3){const a=I[i],b=I[i+1],d=I[i+2];if(dark(a)&&dark(b)&&dark(d)){const x=k=>p[b*3+k]-p[a*3+k],y=k=>p[d*3+k]-p[a*3+k];if(Math.hypot(x(1)*y(2)-x(2)*y(1),x(2)*y(0)-x(0)*y(2),x(0)*y(1)-x(1)*y(0))>.2*16384)continue;}I[n++]=a;I[n++]=b;I[n++]=d;}if(n<I.length)g.setIndex(new T.BufferAttribute(I.slice(0,n),1));}
-export class World{constructor(name){this.name=name;}
+export class World{constructor(name){this.name=name;this.part=new Map();this.tall=new Map();}
  async load(){const h=this.h=json("map-"+this.name),b=await blob("map-"+this.name+"-b");this.W=h.W;this.D=h.D;this.x0=h.crop.x0;this.y0=h.crop.y0;const sl=(o,n,C)=>new C(b.buffer.slice(b.byteOffset+o,b.byteOffset+o+n*C.BYTES_PER_ELEMENT));this.hh=sl(h.h[0],h.h[1],Int16Array);this.fl=sl(h.f[0],h.f[1],Uint8Array);this.ed=sl(h.e[0],h.e[1],Uint8Array);this.oh=sl(h.o[0],h.o[1],Uint8Array);
   const un=(o,cnt,st,by,out)=>{const n=cnt/st;for(let k=0;k<st;k++){let p=0;for(let i=0;i<n;i++){let e=0;for(let q=0;q<by;q++)e+=b[o+q*n+i]*[1,256,65536][q];e=e&1?-(e+1)/2:e/2;p+=e;out[i*st+k]=p;}o+=n*by;}return out;};
   const {base,alpha,water}=mats();
