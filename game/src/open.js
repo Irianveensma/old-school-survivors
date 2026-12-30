@@ -4,11 +4,11 @@ import {T,scene,clamp,lerp,lay} from "./core.js";import {World,mats} from "./wor
 export const N=576,C=N/2,CH=32;const V1=N+1,TAU=Math.PI*2;
 // ---------- the six regions. `age` stands in for the clock of a normal run: how strong everything is here
 export const REG=[
- {k:"vale",n:"Hearthvale",sub:"Quiet fields, loud goblins",age:0,fog:[.60,.73,.80],light:1,mobs:[["chicken",2],["rat",3],["goblin",7],["cow",2]],mini:["strongstack","grimspike","steelwill"],boss:"graardor"},
- {k:"wood",n:"Gloamwood",sub:"The trees are listening",age:95,fog:[.34,.44,.38],light:.88,mobs:[["goblin",4],["imp",3],["wizard",1.6],["blackknight",3]],mini:["grimspike","steelwill","karilpk"],boss:"kree"},
+ {k:"vale",n:"Hearthvale",sub:"Quiet fields, loud goblins",age:0,fog:[.60,.73,.80],light:1,mobs:[["chicken",2],["rat",3],["goblin",7],["cow",2]],mini:["strongstack","grimspike","steelwill"],boss:"clucker"},
+ {k:"wood",n:"Gloamwood",sub:"The trees are listening",age:95,fog:[.34,.44,.38],light:.88,mobs:[["goblin",4],["imp",3],["wizard",1.6],["blackknight",3]],mini:["grimspike","steelwill","karilpk"],boss:"coatgoblins"},
  {k:"moor",n:"Palemoor",sub:"Nobody stays buried",age:280,fog:[.40,.42,.46],light:.84,mobs:[["skeleton",6],["ankou",4],["hellhound",2.4],["magepk",1]],mini:["ahrimpk","barrowspk","karilpk"],boss:"maxed"},
- {k:"frost",n:"Rimecrown",sub:"The high cold",age:390,fog:[.74,.81,.88],light:1,mobs:[["blackknight",4],["bloodveld",3],["runepk",3],["magepk",1.4]],mini:["barrowspk","ahrimpk","steelwill"],boss:"zilyana"},
- {k:"ash",n:"Cinderreach",sub:"The ground is still warm",age:520,fog:[.27,.15,.12],light:.9,mobs:[["tzkih",4],["tzkek",3],["pyrefiend",2],["tokxil",1.2]],mini:["mejkot","tokxilb","ketzek"],boss:"kril"},
+ {k:"frost",n:"Rimecrown",sub:"The high cold",age:390,fog:[.74,.81,.88],light:1,mobs:[["blackknight",4],["bloodveld",3],["runepk",3],["magepk",1.4]],mini:["barrowspk","ahrimpk","steelwill"],boss:"bigcheese"},
+ {k:"ash",n:"Cinderreach",sub:"The ground is still warm",age:520,fog:[.27,.15,.12],light:.9,mobs:[["tzkih",4],["tzkek",3],["pyrefiend",2],["tokxil",1.2]],mini:["mejkot","tokxilb","ketzek"],boss:"chompzilla"},
  {k:"sand",n:"Sunder Sands",sub:"Keep your coins close",age:185,fog:[.84,.74,.55],light:1.04,mobs:[["runepk",3],["rangepk",1.6],["hellhound",2],["rat",2]],mini:["barrowspk","karilpk","ahrimpk"],boss:"glitched"}];
 const ANG=[0,225,153,81,9,297].map(a=>a*Math.PI/180);// middle of each outer region
 const pol=(a,r)=>[Math.round(C+Math.cos(a)*r),Math.round(C+Math.sin(a)*r)];

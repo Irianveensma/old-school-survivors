@@ -1,6 +1,6 @@
 // Abilities inspired by the OSRS skills. Each one plays differently; numbers per level are in the functions below.
 import SHOTS from "../assets/abicons.json";import {T,models,Baked,clamp,rnd,pick,sfx,angd} from "./core.js";import {Sh} from "./look.js";
-const S=f=>{const s=new Sh();f(s);const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(new Float32Array(s.p),3));g.setAttribute("color",new T.BufferAttribute(new Float32Array(s.c),4));const o=new T.Group();o.add(new T.Mesh(g,new T.MeshBasicMaterial()));return new Baked({scene:o,animations:[]},{});};
+export const shape=f=>S(f);const S=f=>{const s=new Sh();f(s);const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(new Float32Array(s.p),3));g.setAttribute("color",new T.BufferAttribute(new Float32Array(s.c),4));const o=new T.Group();o.add(new T.Mesh(g,new T.MeshBasicMaterial()));return new Baked({scene:o,animations:[]},{});};
 const WOOD=[.42,.27,.14],IRON=[.55,.55,.58],DARK=[.26,.25,.27];
 const ELEM=[["water",[.20,.45,.95]],["fire",[.95,.32,.08]],["air",[.90,.92,.95]],["earth",[.50,.36,.16]]],GEMS=[[.15,.30,.90],[.10,.65,.25],[.85,.10,.15],[.85,.92,.98]];
 export function shapes(){if(models.a_axe)return;

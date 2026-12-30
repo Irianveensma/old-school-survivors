@@ -82,3 +82,22 @@ Random event lines are recordings: change a line in game.js or data.js, then als
 - His health drops no faster than each phase's `min` seconds allow. Prayer attacks are at least 3 seconds apart.
 - To try it: "Test the final boss" in the menu, or a phase of choice and "Can't die" under Settings, Admin.
 - Voices: `python3 scripts/voices.py wom` redoes only his lines.
+
+## Boss strength and when gear unlocks
+- Bosses scale with what you can do by then: `bossHp` in `game.js` uses the damage per second you really dealt (`G.bd`, saved with the character) times `FIGHT` seconds, corrected per difficulty by `FIGHTD`. Aim: 45 to 90 seconds with fitting gear.
+- `rage` makes a boss angrier at two points in the fight; `circles` adds floor attacks. Prayer attacks stay at least 3 seconds apart.
+- Best gear unlocks with the land you conquered: `prog()` in `roam.js` is 0 to 1, `TIER` gives each item the progress it needs, `PLAIN` is what may always drop.
+
+## Silly open world bosses (`toys.js`)
+- Mother Clucker (kick her eggs back), The Cowlossus (dodge the charge, she gets dizzy), One Normal Man (five goblins in a stack: kill the loose ones before they climb back), The Big Cheese (watch which rat has the cheese), Chompzilla (run from the fuse or put it out).
+- The God Wars generals only live in the God Wars Dungeon. Lumbridge's boss is The Cowlossus.
+
+## The final boss, extra
+- `CAST` in `final.js`: every prayer attack has its own sign over his head, robe colour, pose and tune, and never less than `LEAST` seconds of warning. The opening scene can be skipped from the second time on (`set.womSeen`).
+- Beams in `arena.js` light exactly the floor that hurts. Change both together.
+
+## Jumping
+- `Player.hop` and `Player.bend` in `player.js` add the jump on top of the current pose, so it works with every weapon and cape without a clip of its own.
+
+## Mod Ash (`ash.js`)
+- A friendly visitor in every portal stage with one small job per stage (`JOBS`). He can't be hit and monsters ignore him. He is a cameo: own lines only, no quotes, no photo, no voice.
