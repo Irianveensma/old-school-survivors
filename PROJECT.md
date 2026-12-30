@@ -119,3 +119,8 @@ Random event lines are recordings: change a line in game.js or data.js, then als
 - Tricks in `DO`: hunt (3.5% of his health in damage makes him let go, else he heals 4%), whip, safe (blue circle), liar (the blue circle turns red), lag, ring. `__g.DU.force(e,phase,trick)` for tests.
 - `OWN_(e)` in `game.js` finds the module of a boss with a fight of its own (Nex, Durial321): `begin`, `take`, `step`, `flash`, `gloat`, `draw`.
 - `tests/still.py <boss> <difficulty>`: on Medium a player who stands still must die, one who dodges and prays must win.
+
+## Prayer
+- Prayers cost nothing. A press lasts `PRAY_TIME` (5 s after an altar) and the same prayer waits `PRAY_CD`. There are no prayer points and nothing drains them.
+- Prayer bonus on gear and the Prayer skill heal you when you block with the right prayer (`s.block`: 3 per level plus half the bonus). In the final boss fight nothing heals.
+- Bones, Saradomin's favour and Mod Ash give special attack energy.

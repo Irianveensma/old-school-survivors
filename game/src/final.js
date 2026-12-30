@@ -82,7 +82,7 @@ export function finale(A){const g=()=>A.G;let F=null,e=null,SG=null;const wom=()
   take,
   // a prayer attack lands
   impact(q,ok){const G=g();if(q.f.h)A.fx(q.f.h,G.x,G.z,1);if(ok){const dt=G.time-G.prayAt;G.stat.flicks++;if(dt<=G.s.win){G.stat.perfect++;G.spec=Math.min(100,G.spec+20);G.txt.push({x:G.x,y:G.y+2,z:G.z,w:"Perfect flick!",t:0,big:1});A.fx("fxVenge",G.x,G.z,1);sfx("block",1);}else{G.txt.push({x:G.x,y:G.y+1.7,z:G.z,w:"Blocked",t:0});sfx("block",.9);}return;}G.stat.miss++;if(hit("pray")&&!G.over)talk("wrong",2);},
-  step(dt){const G=g();if(!F)return;const W=A.W;G.pp=G.s.maxpp;// nothing you own can heal you in here
+  step(dt){const G=g();if(!F)return;const W=A.W;// nothing you own can heal you in here
    if(!G.over)G.hp=F.hp=Math.min(G.hp,F.hp);F.mercy-=dt;F.vx=lerp(F.vx,(G.x-(F.px??G.x))/dt,Math.min(1,dt*7));F.vz=lerp(F.vz,(G.z-(F.pz??G.z))/dt,Math.min(1,dt*7));const d=Math.hypot(G.x-CX,G.z-CZ);if(d>RAD-.4){G.x=CX+(G.x-CX)/d*(RAD-.4);G.z=CZ+(G.z-CZ)/d*(RAD-.4);}F.px=G.x;F.pz=G.z;
    e.fr=e.slow=e.expo=e.weak=0;e.stn=0;e.kx=e.kz=0;e.hf-=dt;const p=P(),k=Math.min(1,dt*1.2);FOG.c.r=lerp(FOG.c.r,p.fog[0],k);FOG.c.g=lerp(FOG.c.g,p.fog[1],k);FOG.c.b=lerp(FOG.c.b,p.fog[2],k);const c=W.u.tint.value;c.setRGB(lerp(c.r,p.tint[0],k),lerp(c.g,p.tint[1],k),lerp(c.b,p.tint[2],k),T.LinearSRGBColorSpace);if(F.ph>1&&W.sink<12)W.sink+=dt*(1+W.sink*1.5);
    // he looks at you, and stands still between two spells

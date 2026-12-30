@@ -25,7 +25,7 @@ export const MOBS={
  magepk:{m:"pk_mage_pker",hp:20,dmg:12,sp:3.5,re:12,a:"attack",h:.5,cd:3.6,xp:5,g:7,die:"death",run:1,proj:{m:"fxIceP",sp:9,sc:.7,s:"iceCast",freeze:.6}}};
 Object.assign(MOBS,{
  chin:{m:"chin",hp:10,dmg:4,sp:4.5,re:.7,a:"attack",h:.5,cd:1.4,xp:2,g:2,die:"death",boom:{r:3.1,w:2,p:22,e:45}},
- tzkih:{m:"tzkih",hp:16,dmg:5,sp:4.3,re:.9,a:"attack",h:.5,cd:1.3,xp:2,g:3,die:"death",drain:3},
+ tzkih:{m:"tzkih",hp:16,dmg:5,sp:4.3,re:.9,a:"attack",h:.5,cd:1.3,xp:2,g:3,die:"death"},
  tzkek:{m:"tzkek",hp:38,dmg:10,sp:2.7,re:1.1,a:"attack",h:.5,cd:1.6,xp:4,g:4,die:"death",sc:.8,split:"kekling"},
  kekling:{m:"tzkek",hp:14,dmg:5,sp:3.6,re:.8,a:"attack",h:.5,cd:1.3,xp:1,g:2,die:"death",sc:.48},
  tokxil:{m:"tokxil",hp:40,dmg:11,sp:2.8,re:13,a:"ranged",h:.55,cd:3,xp:6,g:7,die:"death",sc:.62,proj:{m:"fxSpine",sp:13,sc:.8,s:"swing"}},
@@ -73,7 +73,7 @@ export const STAGES={
   portals:[["graardor","Bandos",0xd8912a,2875,5304,2859,5354],["kree","Armadyl",0xe8f0f4,2879,5304,2839,5291],["kril","Zamorak",0xe03020,2884,5304,2925,5337],["zilyana","Saradomin",0x4a80f0,2888,5304,2852,5266]]},
  fightcave:{n:"TzHaar Fight Cave",sub:"TzTok-Jad. Flick or die.",at:[2400,5080],fog:[.13,.05,.035],near:26,far:66,light:.86,mobs:[[0,"tzkih",6],[20,"tzkek",4],[75,"tokxil",1.3]],minis:["mejkot","tokxilb","ketzek"],bosses:[["jad",2400,5092]],also:["fxHeal","mejkot"],drill:["jad"]}};
 export const UPS={
- strength:{n:"Strength",i:"strength",max:8,t:"+18% damage"},attack:{n:"Attack",i:"attack",max:6,t:"Attack 12% faster"},hitpoints:{n:"Hitpoints",i:"hitpoints",max:6,t:"+18 health and faster healing"},defence:{n:"Defence",i:"defence",max:6,t:"Take 9% less damage"},agility:{n:"Agility",i:"agility",max:5,t:"Move 7% faster, dash more often"},prayer:{n:"Prayer",i:"prayer",max:5,t:"+15 prayer points, longer perfect flick"},slayer:{n:"Slayer",i:"slayer",max:5,t:"+6% critical hits"},thieving:{n:"Thieving",i:"thieving",max:4,t:"More coins, bigger pickup range"},magicsk:{n:"Magic",i:"magicsk",max:5,t:"Spells hit 20% harder"},
+ strength:{n:"Strength",i:"strength",max:8,t:"+18% damage"},attack:{n:"Attack",i:"attack",max:6,t:"Attack 12% faster"},hitpoints:{n:"Hitpoints",i:"hitpoints",max:6,t:"+18 health and faster healing"},defence:{n:"Defence",i:"defence",max:6,t:"Take 9% less damage"},agility:{n:"Agility",i:"agility",max:5,t:"Move 7% faster, dash more often"},prayer:{n:"Prayer",i:"prayer",max:5,t:"Blocked attacks heal 3 health, longer perfect flick"},slayer:{n:"Slayer",i:"slayer",max:5,t:"+6% critical hits"},thieving:{n:"Thieving",i:"thieving",max:4,t:"More coins, bigger pickup range"},magicsk:{n:"Magic",i:"magicsk",max:5,t:"Spells hit 20% harder"},
  ice:{n:"Ice Barrage",i:"ice",max:6,sp:1,t:"Freezes a group"},blood:{n:"Blood Barrage",i:"blood",max:6,sp:1,t:"Damages a group and heals you"},firewave:{n:"Fire Wave",i:"firewave",max:6,sp:1,t:"Burns through a line of enemies"},sara:{n:"Saradomin Strike",i:"sarastrike",max:6,sp:1,t:"Strikes the strongest enemy nearby"},cannon:{n:"Dwarf Multicannon",i:"cannon",max:6,sp:1,t:"Sets up a cannon that fires around it"},vengeance:{n:"Vengeance",i:"vengeance",max:5,sp:1,t:"The next hit you take is returned to everyone nearby"},
  // abilities from the skills, in abil.js
  whirl:{n:"Whirlwind",i:"a_whirl",max:5,sp:1,t:"Spin around and hit everything next to you"},
@@ -118,7 +118,7 @@ export const UPS={
  iceBrittle:{n:"Brittle ice",of:"ice",i:"ice",max:1,t:"Frozen enemies take 50% more damage"},iceTwin:{n:"Twin barrage",of:"ice",i:"ice",max:1,t:"Freezes a second group with every cast"},
  bloodFeast:{n:"Blood feast",of:"blood",i:"blood",max:1,t:"Heals twice as much"},bloodWide:{n:"Blood tide",of:"blood",i:"blood",max:1,t:"Hits a 60% wider area"},
  fireSurge:{n:"Fire Surge",of:"firewave",i:"firewave",max:1,t:"Casts two extra waves"},fireBack:{n:"Backdraft",of:"firewave",i:"firewave",max:1,t:"Also burns everything behind you"},
- saraStorm:{n:"Holy storm",of:"sara",i:"sarastrike",max:1,t:"Strikes two more enemies"},saraPray:{n:"Saradomin's favour",of:"sara",i:"sarastrike",max:1,t:"Every cast restores 3 prayer points"},
+ saraStorm:{n:"Holy storm",of:"sara",i:"sarastrike",max:1,t:"Strikes two more enemies"},saraPray:{n:"Saradomin's favour",of:"sara",i:"sarastrike",max:1,t:"Every cast gives 5% special attack"},
  cannonGranite:{n:"Granite cannonballs",of:"cannon",i:"cannon",max:1,t:"Cannonballs explode"},cannonFast:{n:"Double loader",of:"cannon",i:"cannon",max:1,t:"The cannon fires 50% faster"},
  vengeHeal:{n:"Vengeful spirit",of:"vengeance",i:"vengeance",max:1,t:"Heals you for a quarter of your health when it goes off"},vengeFast:{n:"Short temper",of:"vengeance",i:"vengeance",max:1,t:"Ready again in half the time"}};
 // what the slayer master sends you after: [names on the task, how many at the start]

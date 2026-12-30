@@ -26,7 +26,7 @@ export function ash(A){let npc=null,q=null;const g=()=>A.G;
   talk(){const G=g(),J=q.J;sfx("click",.8);q.t=0;
    if(q.st==="offer")A.ask("Mod Ash",J.ask,[["I'll do it","compass"],["Not now","run"]],i=>{if(i)return;q.st="go";q.num=0;q.left=J.in||0;q.hp=G.hp;q.fl=G.stat.flicks;q.px=G.x;q.pz=G.z;jingle([[523,.12],[784,.2]],.12);});
    else if(q.st==="go")q.say="Take your time. I have a sandwich.";
-   else{q.st="done";q.say=J.end;G.stat.ash=(G.stat.ash||0)+1;for(let i=0;i<4;i++)G.orbs.push(A.orb("coin",q.x,q.z,Math.ceil(A.cost()*.15)));G.pp=G.s.maxpp;G.hp=Math.min(G.s.maxhp,G.hp+G.s.maxhp*.25);jingle([[659,.12],[784,.12],[988,.3]],.13);}},
+   else{q.st="done";q.say=J.end;G.stat.ash=(G.stat.ash||0)+1;for(let i=0;i<4;i++)G.orbs.push(A.orb("coin",q.x,q.z,Math.ceil(A.cost()*.15)));G.spec=100;G.hp=Math.min(G.s.maxhp,G.hp+G.s.maxhp*.25);jingle([[659,.12],[784,.12],[988,.3]],.13);}},
   tick(dt,use){const G=g();if(!q)return;q.t+=dt;const d=Math.hypot(q.x-G.x,q.z-G.z);if(d<10)q.yaw+=angd(Math.atan2(G.x-q.x,G.z-q.z),q.yaw)*Math.min(1,dt*5);if(use&&O.near()&&!G.over)return O.talk();
    if(q.st!=="go"){if(d<12&&(q.ct-=dt)<=0&&q.t>6){q.ct=9;q.say=CHAT[q.ci++%CHAT.length];q.t=0;}return;}
    const J=q.J,w=J.what;if(w==="jump"){if(G.air&&!q.up)q.num++;q.up=G.air;}else if(w==="safe"){if(G.hp<q.hp-.4)q.num=0;else q.num+=dt;q.hp=G.hp;}else if(w==="pray")q.num=G.stat.flicks-q.fl;else if(w==="walk"){const s=Math.hypot(G.x-q.px,G.z-q.pz);if(s<2)q.num+=s;q.px=G.x;q.pz=G.z;}
