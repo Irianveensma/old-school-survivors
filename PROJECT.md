@@ -150,3 +150,8 @@ Random event lines are recordings: change a line in game.js or data.js, then als
 - `input.js` feeds touches and the controller into the same key list as the keyboard. `dev.k` in `core.js` is what is in use now: `keys`, `pad` or `touch`; `kn()` gives the matching button name for hints, `kn0()` the real key.
 - `nav()` walks the highlight over every open screen with a controller. A new screen needs a line in `TOP` with its close button.
 - Tests: `tests/pad.py new|game|end` (every button reachable), `tests/touch.py phone|small|tablet|upright|pad|keys`.
+
+## Semi-elites
+- `elite.js`: `director` hands each normal spawn to `EL.make`, which turns a few into semi-elites (2 to 4 alive, 5 to 9 s apart, none during a boss). Four times the health, 1.3 times the damage, a name, a glow and a health bar; four times the experience and coins, and they count as six extra kills towards the next gear.
+- `ZONE` says which affixes live where and what they are called there; `AFF` holds colour and explanation. Late in a run a monster can have two. A new affix needs a line in `AFF`, a place in `ZONE` and its effect in `step`, `hit`, `deny`, `take` or `died`.
+- Hits that poison, freeze or drain do nothing when the right prayer is on; everything else shows a red circle first. Test: `tests/elite.py`.
