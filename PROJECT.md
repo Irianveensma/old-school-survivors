@@ -150,3 +150,10 @@ Random event lines are recordings: change a line in game.js or data.js, then als
 - `input.js` feeds touches and the controller into the same key list as the keyboard. `dev.k` in `core.js` is what is in use now: `keys`, `pad` or `touch`; `kn()` gives the matching button name for hints, `kn0()` the real key.
 - `nav()` walks the highlight over every open screen with a controller. A new screen needs a line in `TOP` with its close button.
 - Tests: `tests/pad.py new|game|end` (every button reachable), `tests/touch.py phone|small|tablet|upright|pad|keys`.
+
+## Own sounds and the recorder
+- `sounds/` is a page of its own next to the game (`/sounds/` on the play link): record, trim, effects, "Put it in the game". `fx.js` is the sound maths, `slots.js` the list of moments, `studio.js` the page. `build_game.py` copies it with the fonts and `sounds.bin.gz`; the page itself is not in index.html.
+- In `core.js`: `cue(id)` plays an own sound and says whether there was one, so a moment is written as `cue("dodge")||sfx("tele",.3,2.2)`. `sfx(id)` also looks for an own sound first. A new id needs a line in `sounds/slots.js`.
+- Own sounds come from `sounds/pack/pack.json` (for everyone) and then IndexedDB `oss-sounds` (this browser), which wins. An open game reloads them through the BroadcastChannel `oss-sounds`.
+- To give a sound pack from the owner to everyone: unzip it, copy `pack.json` and the `.wav` files to `sounds/pack/`, leave `raw/` and `edits` out.
+- Test: `python3 tests/sounds.py` (imitated microphone, all effects, a pack, and the game playing the result).
